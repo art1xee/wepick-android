@@ -68,7 +68,18 @@ class PlayerViewModel : ViewModel() {
     val selectedLikesFriend: List<Int> = _selectedLikesFriend
 
 
+    // Жанр нельзя выбрать в одном списке, если он уже есть в противоположном у этого же участника
+    fun isGenreLocked(index: Int, isDislike: Boolean): Boolean {
+        val opposite = if (activePlayer == 1) {
+            if (isDislike) _selectedLikes else _selectedDislikes
+        } else {
+            if (isDislike) _selectedLikesFriend else _selectedDislikesFriend
+        }
+        return opposite.contains(index)
+    }
+
     fun toggleGenre(index: Int, isDislike: Boolean) {
+        if (isGenreLocked(index, isDislike)) return
         val list = if (activePlayer == 1) {
             if (isDislike) _selectedDislikes else _selectedLikes
         } else {
@@ -83,6 +94,8 @@ class PlayerViewModel : ViewModel() {
         currentStep = GenreStep.DISLIKES
         _selectedDislikes.clear()
         _selectedLikes.clear()
+        _selectedLikesFriend.clear()
+        _selectedDislikesFriend.clear()
     }
 
     // Error (заблокированное действие)

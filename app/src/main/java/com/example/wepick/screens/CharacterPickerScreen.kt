@@ -120,8 +120,10 @@ fun CharacterPickerScreen(
                         selectedChar?.let { char ->
                             viewModel.updatePartnerType(PartnerType.CHARACTER)
                             playerVM.selectCharacter(char.name)
-                            playerVM.generateCharacterFullProfile()
+                            // Сначала очищаем жанры, потом генерируем профиль бота,
+                            // иначе prepareForGenres() сотрёт жанры персонажа
                             playerVM.prepareForGenres()
+                            playerVM.generateCharacterFullProfile()
                             navController.navigate(ScreenNav.Genres.route)
                         }
                     }

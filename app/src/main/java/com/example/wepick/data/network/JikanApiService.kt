@@ -13,6 +13,7 @@ interface JikanApiService {
     @GET("anime")
     suspend fun searchAnime(
         @Query("genres") genres: String? = null,
+        @Query("genres_exclude") genresExclude: String? = null, // исключаемые жанры, ID через запятую
         @Query("page") page: Int = 1,
         @Query("start_date") startDate: String? = null,
         @Query("end_date") endDate: String? = null,

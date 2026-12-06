@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.wepick.data.local.GenresData
+import com.example.wepick.data.model.ContentType
 import com.example.wepick.viewmodel.MainViewModel
 import com.example.wepick.R
 import com.example.wepick.ui.components.SaveGenres
@@ -78,7 +79,9 @@ fun GenresScreen(
         else -> Language.EN
     }
     val dislikesStep = playerVM.currentStep == GenreStep.DISLIKES
-    val genreList = GenresData.GENRES[lang]?.take(16) ?: emptyList()
+    val genreList = GenresData.GENRES[lang] ?: emptyList()
+    // Тип не выбран (только после сброса) - как в Summary, считаем, что это фильмы
+    val selectedType = viewModel.selectedContentType.value ?: ContentType.Movie
     val lockedMessage = stringResource(R.string.genres_error_duplicate)
 
 
@@ -160,9 +163,12 @@ fun GenresScreen(
                         maxItemsInEachRow = 3
                     ) {
                         genreList.forEachIndexed { index, genre ->
-                            val listToCompare =
-                                if (playerVM.activePlayer == 1) playerVM.selectedDislikes else playerVM.selectedDislikesFriend
-                            val isAlreadyInDislikes = !dislikesStep && listToCompare.contains(index)
+                            // Жанр, которого нет в API этого типа, не показываем.
+                            // Пропускаем через return@forEachIndexed, чтобы индексы жанров не сдвигались
+                            if (!GenresData.isGenreSupported(index, selectedType)) return@forEachIndexed
+
+                            // Логика блокировки живёт в PlayerViewModel
+                            val isLocked = playerVM.isGenreLocked(index, isDislike = dislikesStep)
 
                             val isSelected = if (dislikesStep) {
                                 if (playerVM.activePlayer == 1) playerVM.selectedDislikes.contains(
@@ -177,10 +183,10 @@ fun GenresScreen(
                             GenreChip(
                                 genre = genre,
                                 isSelected = isSelected,
-                                isLocked = isAlreadyInDislikes,
+                                isLocked = isLocked,
                                 isDislikeStep = dislikesStep,
                                 onClick = {
-                                    if (isAlreadyInDislikes) {
+                                    if (isLocked) {
                                         playerVM.showLockedError(lockedMessage)
                                     } else {
                                         playerVM.toggleGenre(index, isDislike = dislikesStep)

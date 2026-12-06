@@ -8,7 +8,6 @@ import com.example.wepick.BuildConfig
 import com.example.wepick.data.local.GenresData
 import com.example.wepick.data.model.ContentItem
 import com.example.wepick.data.model.ContentType
-import com.example.wepick.data.model.jikan.AnimeItem
 import com.example.wepick.data.model.jikan.toContentItem
 import com.example.wepick.data.model.tmdb.toContentItem
 import com.example.wepick.data.network.RetrofitClient
@@ -91,24 +90,46 @@ class ContentViewModel : ViewModel() {
         _isMatching.value = true
         matchJob = viewModelScope.launch {
             try {
-                val genreIds = selectedLikes
-                    .mapNotNull { index -> GenresData.GENRES[Language.EN]?.getOrNull(index) }
-                    .mapNotNull { englishGenre ->
-                        if (type == ContentType.Anime) GenresData.jikanGenreIds[englishGenre]
-                        else GenresData.tmdbGenreIds[englishGenre]
-                    }
+
+                // Создание списка с пересечением в лайкнутых жанрах, т.е 1-й юзер выбрал [0,3,5] и 2-й юзер выбрал [3,5,7] => commonLikes = [3,5]
+                val commonLikes = selectedLikes.filter { index ->
+                    index in selectedLikesFriend
+                }
+
+                val allDislikes = (selectedDislikes + selectedDislikesFriend).distinct()
+                val dislikesIds = toApiGenreIds(allDislikes, type)
+
+                // Дизлайк важнее: жанр, который кто-то из участников не любит, не может быть общим лайком
+                // Сравниваем id API, а не номера жанров: у сериалов два жанра бывают с одним id (Action и Adventure = 10759)
+                val likesIds = toApiGenreIds(commonLikes, type)
+                val genreIds = likesIds.filter { it !in dislikesIds }
+
 
                 val minYear = minOf(selectedDecade, selectedDecadeFriend)
                 val maxYear = maxOf(selectedDecade, selectedDecadeFriend) + 9
 
+                // Пустой список -> null, тогда Retrofit не добавит параметр в запрос
+                val withoutGenres = dislikesIds.takeIf { it.isNotEmpty() }?.joinToString(",")
+                // Пустой список общих жанров -> null, чтобы не отправлять with_genres=""
+                val withGenres = genreIds.takeIf { it.isNotEmpty() }?.joinToString("|")
+
                 when (type) {
                     ContentType.Anime -> performJikanSearch(
-                        genreIds.joinToString(","),
+                        // Jikan: genres=1,4 значит "все жанры сразу" (И), выдача сужается,
+                        // поэтому передаём только один общий жанр (первый)
+                        genreIds.firstOrNull()?.toString(),
+                        withoutGenres,
                         minYear,
                         maxYear
                     )
 
-                    else -> performTmdbDiscover(type, genreIds.joinToString("|"), minYear, maxYear)
+                    else -> performTmdbDiscover(
+                        type,
+                        withGenres,
+                        withoutGenres,
+                        minYear,
+                        maxYear
+                    )
                 }
                 onDone()
             } catch (e: CancellationException) {
@@ -121,8 +142,24 @@ class ContentViewModel : ViewModel() {
         }
     }
 
+    // Переводит номера жанров из нашего списка в id жанров для API
+    private fun toApiGenreIds(indices: List<Int>, type: ContentType): List<Int> {
+        // Таблица жанров зависит от типа контента; when без else: компилятор проверит все варианты
+        val genreIdsByName = when (type) {
+            ContentType.Anime -> GenresData.jikanGenreIds
+            ContentType.Movie -> GenresData.tmdbMovieGenreIds
+            ContentType.Tv -> GenresData.tmdbTvGenreIds
+        }
+        return indices.mapNotNull { index ->
+            GenresData.GENRES[Language.EN]?.getOrNull(index)
+        }
+            .mapNotNull { englishGenre -> genreIdsByName[englishGenre] } // жанра нет в таблице -> пропускаем
+            .distinct() // у TV Action и Adventure дают один id 10759
+    }
+
     private suspend fun performJikanSearch(
-        genreIds: String,
+        genreIds: String?,
+        withoutGenres: String?,
         startYear: Int,
         endYear: Int
     ) {
@@ -135,7 +172,8 @@ class ContentViewModel : ViewModel() {
 
             try {
                 val response = RetrofitClient.instanceJikan.searchAnime(
-                    genres = genreIds.ifEmpty { null },
+                    genres = genreIds,
+                    genresExclude = withoutGenres,
                     page = page,
                     startDate = startDate,
                     endDate = endDate,
@@ -164,7 +202,8 @@ class ContentViewModel : ViewModel() {
 
     private suspend fun performTmdbDiscover(
         type: ContentType,
-        genres: String,
+        genres: String?,
+        withoutGenres: String?,
         start: Int,
         end: Int
     ) = coroutineScope {
@@ -177,6 +216,7 @@ class ContentViewModel : ViewModel() {
                             genres = genres,
                             dateStart = "$start-01-01",
                             dateEnd = "$end-12-31",
+                            withoutGenres = withoutGenres,
                             page = page,
                         )
                     } else {
@@ -185,6 +225,7 @@ class ContentViewModel : ViewModel() {
                             genres = genres,
                             dateStart = "$start-01-01",
                             dateEnd = "$end-12-31",
+                            withoutGenres = withoutGenres,
                             page = page,
                         )
                     }
@@ -202,17 +243,6 @@ class ContentViewModel : ViewModel() {
                 .distinctBy { it.id }
                 .map { it.toContentItem() }
         )
-    }
-
-    private fun getGenreIdForApi(selectedGenre: String, type: ContentType, lang: String): Int? {
-        val index = GenresData.GENRES[lang]?.indexOf(selectedGenre.trim()) ?: -1
-        if (index == -1) return null
-        val englishName = GenresData.GENRES["en"]?.get(index)
-        return if (type == ContentType.Anime) {
-            GenresData.jikanGenreIds[englishName]
-        } else {
-            GenresData.tmdbGenreIds[englishName]
-        }
     }
 
     fun resetItems() {
