@@ -16,9 +16,8 @@ secrets.properties
 
 # Служебные файлы ИИ-инструментов и рабочие заметки
 .claude/
-AUDIT.md
-FIX_PLAN.md
-PROMPT.md
+.specify/
+CLAUDE.md
 
 # Системные файлы
 .DS_Store
