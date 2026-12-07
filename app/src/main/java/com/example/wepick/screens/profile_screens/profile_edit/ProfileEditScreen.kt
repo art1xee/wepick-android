@@ -53,10 +53,9 @@ import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
 import com.example.wepick.R
 import com.example.wepick.screens.auth.components.FormTextFields
-import com.example.wepick.screens.profile_screens.components.BackButton
-import com.example.wepick.screens.profile_screens.components.LabelText
 import com.example.wepick.screens.profile_screens.components.ValidationTrailingIcon
 import com.example.wepick.ui.components.RetroEditProfileButton
+import com.example.wepick.ui.components.ScreenHeader
 import com.example.wepick.ui.theme.AccentRed
 import com.example.wepick.ui.theme.CardYellow
 import com.example.wepick.ui.theme.DarkButtonPurple
@@ -143,10 +142,10 @@ fun ProfileEditScreen(
                     .padding(vertical = 22.dp, horizontal = 28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                BackButton(
-                    navController
+                ScreenHeader(
+                    title = stringResource(R.string.profile_edit_label),
+                    onBack = { navController.popBackStack() }
                 )
-                LabelText(stringResource(R.string.profile_edit_label))
 
                 Spacer(Modifier.height(8.dp))
 

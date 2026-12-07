@@ -173,6 +173,7 @@
     <!-- LOADING -->
     <string name="loading">Загрузка…</string>
     <string name="loading_button">Загрузка…</string>
+    <string name="back_button">Назад</string>
 
     <!-- CONTENT RESULT -->
     <string name="result_title">Найдите, что посмотреть!</string>

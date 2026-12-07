@@ -170,14 +170,16 @@ fun SaveGenres(
         },
         modifier = modifier,
         enabled = enabled,
-        containerColor = if (enabled) AccentRed else Muted.copy(alpha = 0.5f),
+        // Тёмный вид как у LoginButton: фиолетовый контейнер, жёлтый текст
+        containerColor = if (enabled) DarkButtonPurple else Muted.copy(alpha = 0.5f),
         showShadow = enabled,
         content = {
             Text(
                 text = stringResource(R.string.genres_save_button),
-                fontFamily = PressStart2P,
-                color = if (enabled) White else Black.copy(alpha = 0.5f),
-                fontSize = 16.sp
+                fontFamily = Nunito,
+                fontWeight = FontWeight.ExtraBold,
+                color = if (enabled) CardYellow else Black,
+                fontSize = 15.5.sp
             )
         }
     )

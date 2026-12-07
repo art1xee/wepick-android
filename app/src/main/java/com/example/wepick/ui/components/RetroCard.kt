@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
@@ -48,7 +49,8 @@ fun RetroCard(
 fun PixelTitle(
     text: String,
     modifier: Modifier = Modifier,
-    fontSize: TextUnit = 18.sp
+    fontSize: TextUnit = 18.sp,
+    singleLineAutoSize: Boolean = false
 ) {
     Text(
         text = text,
@@ -56,6 +58,17 @@ fun PixelTitle(
         fontFamily = PressStart2P,
         fontSize = fontSize,
         textAlign = TextAlign.Center,
+        // Одна строка: шрифт сам уменьшается до 10sp, если заголовок длинный.
+        // При singleLineAutoSize параметр fontSize задаёт максимальный размер шрифта
+        maxLines = if (singleLineAutoSize) 1 else Int.MAX_VALUE,
+        autoSize = if (singleLineAutoSize) {
+            TextAutoSize.StepBased(
+                minFontSize = if (fontSize.value < 10f) fontSize else 10.sp,
+                maxFontSize = fontSize
+            )
+        } else {
+            null
+        },
         style = TextStyle(
             shadow = Shadow(TitleShadow, Offset(8f, 8f), blurRadius = 0f)
         ),

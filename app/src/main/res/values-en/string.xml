@@ -173,6 +173,7 @@
     <!-- LOADING -->
     <string name="loading">Loading…</string>
     <string name="loading_button">Loading…</string>
+    <string name="back_button">Back</string>
 
     <!-- CONTENT RESULT -->
     <string name="result_title">Find Something to Watch!</string>
