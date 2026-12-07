@@ -27,13 +27,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -48,16 +46,19 @@ import com.example.wepick.ui.components.SaveGenres
 import com.example.wepick.navigation.ScreenNav
 import com.example.wepick.ui.theme.AccentRed
 import com.example.wepick.ui.theme.Black
-import com.example.wepick.ui.theme.ButtonResetBg
-import com.example.wepick.ui.theme.CardYellow
 import com.example.wepick.ui.theme.PressStart2P
-import com.example.wepick.ui.theme.PrimaryPurple
 import com.example.wepick.ui.theme.TextTeal
 import com.example.wepick.ui.theme.White
-import com.example.wepick.ui.theme.borderDislikes
-import com.example.wepick.ui.theme.borderLikes
-import com.example.wepick.ui.theme.contentDislikes
-import com.example.wepick.ui.theme.contentLikes
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.wepick.screens.auth.components.AuthErrorBanner
+import com.example.wepick.ui.components.PixelTitle
+import com.example.wepick.ui.components.RetroCard
+import com.example.wepick.ui.theme.FieldBeige
+import com.example.wepick.ui.theme.FieldBorder
+import com.example.wepick.ui.theme.InkSoft
+import com.example.wepick.ui.theme.Muted
+import com.example.wepick.ui.theme.Nunito
 import com.example.wepick.util.GenreStep
 import com.example.wepick.util.Language
 import com.example.wepick.util.Players
@@ -91,7 +92,6 @@ fun GenresScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(PrimaryPurple)
             .padding(16.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
@@ -107,141 +107,125 @@ fun GenresScreen(
                     )
                 }$currentPlayerName",
                 fontFamily = PressStart2P,
-                fontSize = 10.sp,
-                color = AccentRed,
+                fontSize = 12.sp,
+                color = White,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
         }
 
-        Card(
-            modifier = Modifier.fillMaxWidth(0.98f),
-            colors = CardDefaults.cardColors(containerColor = CardYellow)
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+        RetroCard(modifier = Modifier.fillMaxWidth(0.98f)) {
+            PixelTitle(
+                text = stringResource(
+                    if (dislikesStep) R.string.genres_dislike_title else R.string.genres_like_title,
+                    currentPlayerName
+                ),
+                fontSize = 14.sp,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+
+            AnimatedVisibility( // error message for users when they trying choose already chosen genres
+                visible = playerVM.errorMessage != null,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkOut()
             ) {
-                Text(
-                    text = stringResource(
-                        if (dislikesStep) R.string.genres_dislike_title else R.string.genres_like_title,
-                        currentPlayerName
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontFamily = PressStart2P,
-                    color = TextTeal,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(bottom = 16.dp)
-                )
-
-                AnimatedVisibility( // error message for users when they trying choose already chosen genres
-                    visible = playerVM.errorMessage != null,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkOut()
-                ) {
-                    Text(
-                        text = playerVM.errorMessage ?: "",
-                        color = AccentRed,
-                        fontFamily = PressStart2P,
-                        fontSize = 8.sp,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .padding(bottom = 8.dp)
-                            .fillMaxWidth()
-                    )
+                Column {
+                    AuthErrorBanner(text = playerVM.errorMessage ?: "")
+                    Spacer(Modifier.height(8.dp))
                 }
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 300.dp)
-                        .verticalScroll(rememberScrollState()),
-                ) {
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        maxItemsInEachRow = 3
-                    ) {
-                        genreList.forEachIndexed { index, genre ->
-                            // Жанр, которого нет в API этого типа, не показываем.
-                            // Пропускаем через return@forEachIndexed, чтобы индексы жанров не сдвигались
-                            if (!GenresData.isGenreSupported(index, selectedType)) return@forEachIndexed
-
-                            // Логика блокировки живёт в PlayerViewModel
-                            val isLocked = playerVM.isGenreLocked(index, isDislike = dislikesStep)
-
-                            val isSelected = if (dislikesStep) {
-                                if (playerVM.activePlayer == 1) playerVM.selectedDislikes.contains(
-                                    index
-                                ) else playerVM.selectedDislikesFriend.contains(index)
-                            } else {
-                                if (playerVM.activePlayer == 1) playerVM.selectedLikes.contains(
-                                    index
-                                ) else playerVM.selectedLikesFriend.contains(index)
-                            }
-
-                            GenreChip(
-                                genre = genre,
-                                isSelected = isSelected,
-                                isLocked = isLocked,
-                                isDislikeStep = dislikesStep,
-                                onClick = {
-                                    if (isLocked) {
-                                        playerVM.showLockedError(lockedMessage)
-                                    } else {
-                                        playerVM.toggleGenre(index, isDislike = dislikesStep)
-                                    }
-                                }
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                if (!dislikesStep) {
-                    AnimatedVisibility(
-                        visible = true,
-                        enter = fadeIn() + expandVertically(),
-                        exit = fadeOut(),
-                    ) {
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 6.dp)
-                                .border(1.dp, Black, MaterialTheme.shapes.medium),
-                            colors = CardDefaults.cardColors(ButtonResetBg)
-                        ) {
-                            DecadePicker(playerVM = playerVM)
-                        }
-                    }
-                } else {
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
-
-                SaveGenres(
-                    navController = navController,
-                    modifier = Modifier,
-                    route = "",
-                    enabled = (if (dislikesStep) {
-                        if (playerVM.activePlayer == 1) playerVM.selectedDislikes.size else playerVM.selectedDislikesFriend.size
-                    } else {
-                        if (playerVM.activePlayer == 1) playerVM.selectedLikes.size else playerVM.selectedLikesFriend.size
-                    }) == 3,
-                    onNextClick = {
-                        if (dislikesStep) {
-                            playerVM.currentStep = GenreStep.LIKES
-                        } else {
-                            if (playerVM.isPartnerFriend && playerVM.activePlayer == 1) {
-                                playerVM.activePlayer = 2
-                                playerVM.currentStep = GenreStep.DISLIKES
-                            } else {
-                                navController.navigate(ScreenNav.Summary.route)
-                            }
-                        }
-                    }
-                )
             }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 300.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    maxItemsInEachRow = 3
+                ) {
+                    genreList.forEachIndexed { index, genre ->
+                        // Жанр, которого нет в API этого типа, не показываем.
+                        // Пропускаем через return@forEachIndexed, чтобы индексы жанров не сдвигались
+                        if (!GenresData.isGenreSupported(index, selectedType)) return@forEachIndexed
+
+                        // Логика блокировки живёт в PlayerViewModel
+                        val isLocked = playerVM.isGenreLocked(index, isDislike = dislikesStep)
+
+                        val isSelected = if (dislikesStep) {
+                            if (playerVM.activePlayer == 1) playerVM.selectedDislikes.contains(
+                                index
+                            ) else playerVM.selectedDislikesFriend.contains(index)
+                        } else {
+                            if (playerVM.activePlayer == 1) playerVM.selectedLikes.contains(
+                                index
+                            ) else playerVM.selectedLikesFriend.contains(index)
+                        }
+
+                        GenreChip(
+                            genre = genre,
+                            isSelected = isSelected,
+                            isLocked = isLocked,
+                            isDislikeStep = dislikesStep,
+                            onClick = {
+                                if (isLocked) {
+                                    playerVM.showLockedError(lockedMessage)
+                                } else {
+                                    playerVM.toggleGenre(index, isDislike = dislikesStep)
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            if (!dislikesStep) {
+                AnimatedVisibility(
+                    visible = true,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut(),
+                ) {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 6.dp)
+                            .border(1.dp, FieldBorder, RoundedCornerShape(14.dp)),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(FieldBeige)
+                    ) {
+                        DecadePicker(playerVM = playerVM)
+                    }
+                }
+            } else {
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
+            SaveGenres(
+                navController = navController,
+                modifier = Modifier,
+                route = "",
+                enabled = (if (dislikesStep) {
+                    if (playerVM.activePlayer == 1) playerVM.selectedDislikes.size else playerVM.selectedDislikesFriend.size
+                } else {
+                    if (playerVM.activePlayer == 1) playerVM.selectedLikes.size else playerVM.selectedLikesFriend.size
+                }) == 3,
+                onNextClick = {
+                    if (dislikesStep) {
+                        playerVM.currentStep = GenreStep.LIKES
+                    } else {
+                        if (playerVM.isPartnerFriend && playerVM.activePlayer == 1) {
+                            playerVM.activePlayer = 2
+                            playerVM.currentStep = GenreStep.DISLIKES
+                        } else {
+                            navController.navigate(ScreenNav.Summary.route)
+                        }
+                    }
+                }
+            )
         }
     }
 }
@@ -268,9 +252,10 @@ fun DecadePicker(
     ) {
         Text(
             text = stringResource(R.string.decade_title, currentPlayerName),
-            fontFamily = PressStart2P,
-            fontSize = 10.sp,
-            color = TextTeal,
+            fontFamily = Nunito,
+            fontWeight = FontWeight.Bold,
+            fontSize = 12.sp,
+            color = InkSoft,
             modifier = Modifier.padding(bottom = 8.dp)
         )
         Row(
@@ -290,14 +275,15 @@ fun DecadePicker(
 
             Box(
                 modifier = Modifier
-                    .background(White, RoundedCornerShape(4.dp))
-                    .border(2.dp, Black, RoundedCornerShape(4.dp))
+                    .background(White, RoundedCornerShape(14.dp))
+                    .border(1.dp, FieldBorder, RoundedCornerShape(14.dp))
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 Text(
                     text = "${currentDecade}s",
-                    fontFamily = PressStart2P,
-                    fontSize = 14.sp,
+                    fontFamily = Nunito,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 15.sp,
                     color = Black
                 )
             }
@@ -323,45 +309,59 @@ fun GenreChip(
     isDislikeStep: Boolean,
     onClick: () -> Unit,
 ) {
+    // Цвет текста: заблокирован - приглушённый, выбран - зелёный (лайк) или красный (дизлайк)
     val contentColor = when {
-        isLocked -> Black
-        isSelected -> if (isDislikeStep) contentDislikes else contentLikes
-        else -> TextTeal
+        isLocked -> Black.copy(alpha = 0.5f)
+        isSelected -> if (isDislikeStep) AccentRed else TextTeal
+        else -> Black
     }
 
     val borderColor = when {
-        isLocked -> contentDislikes
-        isSelected -> if (isDislikeStep) borderDislikes else borderLikes
-        else -> Color.Transparent
+        isLocked -> Muted
+        isSelected -> if (isDislikeStep) AccentRed else TextTeal
+        else -> FieldBorder
     }
+
+    val backgroundColor = if (isLocked) Muted.copy(alpha = 0.5f) else FieldBeige
+    val shape = RoundedCornerShape(14.dp)
 
     Box(
         modifier = Modifier
             .padding(4.dp)
             .wrapContentSize()
-            .shadow(if (isSelected) 4.dp else 0.dp, RoundedCornerShape(8.dp))
+            .shadow(if (isSelected) 4.dp else 0.dp, shape)
             .clickable { onClick() }
-            .background(
-                color = if (isLocked) Color.LightGray else Color.White,
-                shape = RoundedCornerShape(8.dp)
-            )
+            .background(color = backgroundColor, shape = shape)
             .border(
                 width = if (isSelected) 2.dp else 1.dp,
                 color = borderColor,
-                shape = RoundedCornerShape(8.dp)
+                shape = shape
             )
             .padding(horizontal = 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = genre,
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontSize = 10.sp,
-                letterSpacing = 0.sp
-            ),
             color = contentColor,
-            fontFamily = PressStart2P,
+            fontFamily = Nunito,
+            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp,
             textAlign = TextAlign.Center
         )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun GenreChipPreview() {
+    Column(modifier = Modifier.padding(16.dp)) {
+        Row {
+            GenreChip("Нейтральный", isSelected = false, isLocked = false, isDislikeStep = false, onClick = {})
+            GenreChip("Лайк", isSelected = true, isLocked = false, isDislikeStep = false, onClick = {})
+        }
+        Row {
+            GenreChip("Дизлайк", isSelected = true, isLocked = false, isDislikeStep = true, onClick = {})
+            GenreChip("Занят", isSelected = false, isLocked = true, isDislikeStep = false, onClick = {})
+        }
     }
 }

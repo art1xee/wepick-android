@@ -36,6 +36,8 @@ val InkSoft = Color(0xFF5C4A78)
 val FieldBeige = Color(0xFFFFF6DD)
 val FieldBorder = Color(0xFFE0AC2E)
 val GoogleButtonBorder = Color(0xFF241436)
+// Тень пиксельного заголовка
+val TitleShadow = Color(0xFFC58A1E)
 
 val White = Color(0xFFFFFFFF)
 val Black = Color(0xFF000000)
