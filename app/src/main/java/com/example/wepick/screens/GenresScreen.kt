@@ -1,18 +1,17 @@
 package com.example.wepick.screens
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,20 +19,31 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,6 +63,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.wepick.screens.auth.components.AuthErrorBanner
 import com.example.wepick.ui.components.PixelTitle
+import com.example.wepick.ui.components.genreIconRes
 import com.example.wepick.ui.components.RetroCard
 import com.example.wepick.ui.theme.FieldBeige
 import com.example.wepick.ui.theme.FieldBorder
@@ -65,7 +76,6 @@ import com.example.wepick.util.Players
 import com.example.wepick.viewmodel.PlayerViewModel
 
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GenresScreen(
     navController: NavController,
@@ -81,6 +91,8 @@ fun GenresScreen(
     }
     val dislikesStep = playerVM.currentStep == GenreStep.DISLIKES
     val genreList = GenresData.GENRES[lang] ?: emptyList()
+    // Английские названия нужны как ключи для иконок
+    val enGenres = GenresData.GENRES[Language.EN] ?: emptyList()
     // Тип не выбран (только после сброса) - как в Summary, считаем, что это фильмы
     val selectedType = viewModel.selectedContentType.value ?: ContentType.Movie
     val lockedMessage = stringResource(R.string.genres_error_duplicate)
@@ -123,15 +135,24 @@ fun GenresScreen(
                 modifier = Modifier.padding(bottom = 16.dp)
             )
 
-            AnimatedVisibility( // error message for users when they trying choose already chosen genres
-                visible = playerVM.errorMessage != null,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkOut()
+            // Место под ошибку зарезервировано всегда, сетка не прыгает.
+            // Текст запоминаем, чтобы при затухании не пропадал раньше времени
+            val errorText = playerVM.errorMessage
+            var lastError by remember { mutableStateOf("") }
+            if (errorText != null) lastError = errorText
+            val errorAlpha by animateFloatAsState(
+                targetValue = if (errorText != null) 1f else 0f,
+                label = "errorAlpha"
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .alpha(errorAlpha)
+                    .padding(bottom = 8.dp)
             ) {
-                Column {
-                    AuthErrorBanner(text = playerVM.errorMessage ?: "")
-                    Spacer(Modifier.height(8.dp))
-                }
+                // Баннер рисуем всегда, даже с пустым текстом: пустой Text занимает высоту одной строки,
+                // поэтому место под ошибку зарезервировано сразу и сетка не прыгает
+                AuthErrorBanner(text = lastError)
             }
 
             Box(
@@ -140,43 +161,51 @@ fun GenresScreen(
                     .heightIn(max = 300.dp)
                     .verticalScroll(rememberScrollState()),
             ) {
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    maxItemsInEachRow = 3
-                ) {
-                    genreList.forEachIndexed { index, genre ->
-                        // Жанр, которого нет в API этого типа, не показываем.
-                        // Пропускаем через return@forEachIndexed, чтобы индексы жанров не сдвигались
-                        if (!GenresData.isGenreSupported(index, selectedType)) return@forEachIndexed
+                // Индексы жанров, которые есть в API выбранного типа (индексы исходного списка не сдвигаются)
+                val visibleIndices = genreList.indices.filter { GenresData.isGenreSupported(it, selectedType) }
 
-                        // Логика блокировки живёт в PlayerViewModel
-                        val isLocked = playerVM.isGenreLocked(index, isDislike = dislikesStep)
+                // Сами режем список на ряды по 3: Row с weight(1f) делит ширину поровну и не переносит плитки
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    visibleIndices.chunked(3).forEach { row ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            row.forEach { index ->
+                                val genre = genreList[index]
 
-                        val isSelected = if (dislikesStep) {
-                            if (playerVM.activePlayer == 1) playerVM.selectedDislikes.contains(
-                                index
-                            ) else playerVM.selectedDislikesFriend.contains(index)
-                        } else {
-                            if (playerVM.activePlayer == 1) playerVM.selectedLikes.contains(
-                                index
-                            ) else playerVM.selectedLikesFriend.contains(index)
-                        }
+                                // Логика блокировки живёт в PlayerViewModel
+                                val isLocked = playerVM.isGenreLocked(index, isDislike = dislikesStep)
 
-                        GenreChip(
-                            genre = genre,
-                            isSelected = isSelected,
-                            isLocked = isLocked,
-                            isDislikeStep = dislikesStep,
-                            onClick = {
-                                if (isLocked) {
-                                    playerVM.showLockedError(lockedMessage)
+                                val isSelected = if (dislikesStep) {
+                                    if (playerVM.activePlayer == 1) playerVM.selectedDislikes.contains(
+                                        index
+                                    ) else playerVM.selectedDislikesFriend.contains(index)
                                 } else {
-                                    playerVM.toggleGenre(index, isDislike = dislikesStep)
+                                    if (playerVM.activePlayer == 1) playerVM.selectedLikes.contains(
+                                        index
+                                    ) else playerVM.selectedLikesFriend.contains(index)
                                 }
+
+                                GenreChip(
+                                    genre = genre,
+                                    iconRes = genreIconRes(enGenres.getOrNull(index) ?: ""),
+                                    modifier = Modifier.weight(1f),
+                                    isSelected = isSelected,
+                                    isLocked = isLocked,
+                                    isDislikeStep = dislikesStep,
+                                    onClick = {
+                                        if (isLocked) {
+                                            playerVM.showLockedError(lockedMessage)
+                                        } else {
+                                            playerVM.toggleGenre(index, isDislike = dislikesStep)
+                                        }
+                                    }
+                                )
                             }
-                        )
+                            // Неполный ряд добиваем пустышками, чтобы плитки оставались шириной 1/3
+                            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
                     }
                 }
             }
@@ -301,67 +330,104 @@ fun DecadePicker(
     }
 }
 
+// Плитка жанра: иконка сверху, название снизу, значок состояния в правом верхнем углу
 @Composable
 fun GenreChip(
     genre: String,
+    @DrawableRes iconRes: Int,
     isSelected: Boolean,
     isLocked: Boolean,
     isDislikeStep: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    // Цвет текста: заблокирован - приглушённый, выбран - зелёный (лайк) или красный (дизлайк)
-    val contentColor = when {
-        isLocked -> Black.copy(alpha = 0.5f)
+    // Один цвет на рамку, иконку, текст и значок; приоритет: заблокирован, потом выбран
+    val stateColor = when {
+        isLocked -> Muted
         isSelected -> if (isDislikeStep) AccentRed else TextTeal
         else -> Black
     }
+    val borderColor = if (isSelected || isLocked) stateColor else FieldBorder
+    val borderWidth = if (isSelected && !isLocked) 2.dp else 1.dp
 
-    val borderColor = when {
-        isLocked -> Muted
-        isSelected -> if (isDislikeStep) AccentRed else TextTeal
-        else -> FieldBorder
+    // Значок состояния: нейтральная плитка без значка
+    val badgeRes = when {
+        isLocked -> R.drawable.ic_badge_locked
+        isSelected -> if (isDislikeStep) R.drawable.ic_badge_dislike else R.drawable.ic_badge_like
+        else -> null
     }
-
-    val backgroundColor = if (isLocked) Muted.copy(alpha = 0.5f) else FieldBeige
     val shape = RoundedCornerShape(14.dp)
 
+    // Состояние для TalkBack; у нейтральной плитки описания нет
+    val stateText = when {
+        isLocked -> stringResource(R.string.genre_state_locked)
+        isSelected -> stringResource(if (isDislikeStep) R.string.genre_state_dislike else R.string.genre_state_like)
+        else -> null
+    }
+
     Box(
-        modifier = Modifier
-            .padding(4.dp)
-            .wrapContentSize()
-            .shadow(if (isSelected) 4.dp else 0.dp, shape)
+        modifier = modifier
+            .height(84.dp)
+            .semantics { stateText?.let { stateDescription = it } }
+            .alpha(if (isLocked) 0.5f else 1f)
+            .clip(shape)
+            .background(color = FieldBeige, shape = shape)
+            .border(width = borderWidth, color = borderColor, shape = shape)
             .clickable { onClick() }
-            .background(color = backgroundColor, shape = shape)
-            .border(
-                width = if (isSelected) 2.dp else 1.dp,
-                color = borderColor,
-                shape = shape
-            )
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 4.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = genre,
-            color = contentColor,
-            fontFamily = Nunito,
-            fontWeight = FontWeight.Bold,
-            fontSize = 13.sp,
-            textAlign = TextAlign.Center
-        )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                tint = stateColor,
+                modifier = Modifier.size(32.dp)
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = genre,
+                color = stateColor,
+                fontFamily = Nunito,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                // Длинные слова ужимаются с 13sp до 8sp, а не рвутся посреди слова
+                autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 13.sp)
+            )
+        }
+        if (badgeRes != null) {
+            Icon(
+                painter = painterResource(badgeRes),
+                contentDescription = null,
+                tint = stateColor,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(2.dp)
+                    .size(16.dp)
+            )
+        }
     }
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun GenreChipPreview() {
-    Column(modifier = Modifier.padding(16.dp)) {
-        Row {
-            GenreChip("Нейтральный", isSelected = false, isLocked = false, isDislikeStep = false, onClick = {})
-            GenreChip("Лайк", isSelected = true, isLocked = false, isDislikeStep = false, onClick = {})
+    val icon = genreIconRes("Supernatural")
+    Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GenreChip("Сверхъестественное", icon, isSelected = false, isLocked = false, isDislikeStep = false, onClick = {}, modifier = Modifier.width(100.dp))
+            GenreChip("Лайк", icon, isSelected = true, isLocked = false, isDislikeStep = false, onClick = {}, modifier = Modifier.width(100.dp))
         }
-        Row {
-            GenreChip("Дизлайк", isSelected = true, isLocked = false, isDislikeStep = true, onClick = {})
-            GenreChip("Занят", isSelected = false, isLocked = true, isDislikeStep = false, onClick = {})
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GenreChip("Дизлайк", icon, isSelected = true, isLocked = false, isDislikeStep = true, onClick = {}, modifier = Modifier.width(100.dp))
+            GenreChip("Занят", icon, isSelected = false, isLocked = true, isDislikeStep = false, onClick = {}, modifier = Modifier.width(100.dp))
         }
     }
 }

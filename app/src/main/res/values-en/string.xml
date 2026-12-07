@@ -151,6 +151,9 @@
     <string name="genres_like_title">%1$s Select 3 genres that you LIKE.</string>
     <string name="genres_save_button">Save!</string>
     <string name="genres_error_duplicate">This genre is already chosen!</string>
+    <string name="genre_state_like">liked</string>
+    <string name="genre_state_dislike">disliked</string>
+    <string name="genre_state_locked">locked</string>
 
     <!-- DECADE -->
     <string name="decade_title">%1$s Choose decade: </string>

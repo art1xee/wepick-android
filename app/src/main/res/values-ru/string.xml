@@ -151,6 +151,9 @@
     <string name="genres_like_title">%1$s Выберите 3 жанра, которые вам нравятся.</string>
     <string name="genres_save_button">Сохранить!</string>
     <string name="genres_error_duplicate">Этот жанр уже выбран!</string>
+    <string name="genre_state_like">нравится</string>
+    <string name="genre_state_dislike">не нравится</string>
+    <string name="genre_state_locked">заблокирован</string>
 
     <!-- DECADE -->
     <string name="decade_title">%1$s Выберите десятилетие:</string>
