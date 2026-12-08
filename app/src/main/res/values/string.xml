@@ -148,8 +148,14 @@
     <string name="partner_friend_name_hint">Ім\'я друга</string>
 
     <!-- GENRES -->
-    <string name="genres_dislike_title">%1$s Оберіть 3 жанри, які вам НЕ подобаються.</string>
-    <string name="genres_like_title">%1$s Оберіть 3 жанри, які вам подобаються.</string>
+    <string name="genres_screen_title">ЖАНРИ</string>
+    <string name="genres_player">ГРАВЕЦЬ %1$d: %2$s</string>
+    <string name="genres_step">КРОК %1$d/2</string>
+    <string name="genres_step_dislike">НЕ ПОДОБАЄТЬСЯ</string>
+    <string name="genres_step_like">ПОДОБАЄТЬСЯ</string>
+    <string name="genres_counter">Вибрано %1$d/3</string>
+    <string name="genres_hint_dislike">Оберіть до 3 жанрів, які не хочете дивитися</string>
+    <string name="genres_hint_like">Оберіть до 3 жанрів, які хочете подивитися</string>
     <string name="genres_save_button">Зберегти!</string>
     <string name="genres_error_duplicate">Цей жанр уже вибрано!</string>
     <string name="genre_state_like">подобається</string>
@@ -169,7 +175,6 @@
     <string name="summary_likes">Хоче подивитися:</string>
     <string name="summary_dislikes">Не хоче дивитися:</string>
     <string name="summary_find_button">Знайти %1$s!</string>
-    <string name="summary_player">Гравець:</string>
 
     <!-- LOADING -->
     <string name="loading">Завантаження…</string>

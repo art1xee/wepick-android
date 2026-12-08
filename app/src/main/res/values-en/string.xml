@@ -147,8 +147,14 @@
     <string name="partner_friend_name_hint">Friend`s name</string>
 
     <!-- GENRES -->
-    <string name="genres_dislike_title">%1$s Select 3 genres that you do NOT like.</string>
-    <string name="genres_like_title">%1$s Select 3 genres that you LIKE.</string>
+    <string name="genres_screen_title">GENRES</string>
+    <string name="genres_player">PLAYER %1$d: %2$s</string>
+    <string name="genres_step">STEP %1$d/2</string>
+    <string name="genres_step_dislike">DISLIKE</string>
+    <string name="genres_step_like">LIKE</string>
+    <string name="genres_counter">Selected %1$d/3</string>
+    <string name="genres_hint_dislike">Pick up to 3 genres you don\'t want to watch</string>
+    <string name="genres_hint_like">Pick up to 3 genres you want to watch</string>
     <string name="genres_save_button">Save!</string>
     <string name="genres_error_duplicate">This genre is already chosen!</string>
     <string name="genre_state_like">liked</string>
@@ -168,7 +174,6 @@
     <string name="summary_likes">Want to watch: </string>
     <string name="summary_dislikes">Don\'t want to watch:</string>
     <string name="summary_find_button">Find %1$s!</string>
-    <string name="summary_player">Player: </string>
 
     <!-- LOADING -->
     <string name="loading">Loading…</string>
