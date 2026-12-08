@@ -163,7 +163,10 @@
     <string name="genre_state_locked">заблоковано</string>
 
     <!-- DECADE -->
-    <string name="decade_title">%1$s Оберіть десятиліття:</string>
+    <string name="decade_board_label">ДЕСЯТИЛІТТЯ</string>
+    <string name="decade_value">%1$ds</string>
+    <string name="decade_prev">Попереднє десятиліття</string>
+    <string name="decade_next">Наступне десятиліття</string>
     <string name="decade_label">Десятиліття:</string>
 
     <!-- SUMMARY -->

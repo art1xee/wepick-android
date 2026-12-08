@@ -44,12 +44,26 @@ class PlayerViewModel : ViewModel() {
     var selectedDecade by mutableIntStateOf(2000)
     var selectedDecadeFriend by mutableIntStateOf(2000)
 
-    fun nextDecade() = changeDecade(1)
+
+    // Стрелки на табло: листаем на 1 десятилетие вперёд или назад
+    fun nextDecade() = changeDecade(+1)
     fun prevDecade() = changeDecade(-1)
+    
+    // Декада игрока, который сейчас выбирает
+    val currentDecade: Int
+        get() = if (activePlayer == 1) selectedDecade else selectedDecadeFriend
+
+    // Назад можно, если текущее десятилетие не первое в списке
+    val canGoPrev: Boolean
+        get() = currentDecade != decades.firstOrNull()
+
+    // Вперёд можно, если текущее десятилетие не последнее в списке
+    val canGoNext: Boolean
+        get() = currentDecade != decades.lastOrNull()
 
     private fun changeDecade(step: Int) {
-        val current = if (activePlayer == 1) selectedDecade else selectedDecadeFriend
-        val nextIndex = (decades.indexOf(current) + step + decades.size) % decades.size
+        val nextIndex = decades.indexOf(currentDecade) + step
+        if (nextIndex !in decades.indices) return
         val newValue = decades[nextIndex]
         if (activePlayer == 1) selectedDecade = newValue else selectedDecadeFriend = newValue
     }

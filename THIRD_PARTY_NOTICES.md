@@ -2,7 +2,7 @@
 
 ## pixelarticons
 
-Иконки жанров, значков и стрелка "назад" (`app/src/main/res/drawable/ic_genre_*`, `ic_badge_*`, `ic_arrow_back`) взяты из набора pixelarticons (https://github.com/halfmage/pixelarticons), лицензия MIT.
+Иконки жанров, значков и стрелка "назад" (`app/src/main/res/drawable/ic_genre_*`, `ic_badge_*`, `ic_arrow_back`, `ic_chevron_left`, `ic_chevron_right`) взяты из набора pixelarticons (https://github.com/halfmage/pixelarticons), лицензия MIT.
 
 ```
 MIT License

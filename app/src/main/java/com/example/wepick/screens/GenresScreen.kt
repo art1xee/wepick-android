@@ -21,12 +21,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +36,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -330,16 +328,10 @@ fun GenresScreen(
                     enter = fadeIn() + expandVertically(),
                     exit = fadeOut(),
                 ) {
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 6.dp)
-                            .border(1.dp, FieldBorder, RoundedCornerShape(14.dp)),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(FieldBeige)
-                    ) {
-                        DecadePicker(playerVM = playerVM)
-                    }
+                    DecadePicker(
+                        playerVM = playerVM,
+                        modifier = Modifier.padding(bottom = 6.dp)
+                    )
                 }
             } else {
                 Spacer(modifier = Modifier.height(8.dp))
@@ -369,74 +361,120 @@ fun GenresScreen(
 }
 
 
+// Тёмное табло десятилетия: подпись сверху, под ней [стрелка] [значение] [стрелка]
 @Composable
 fun DecadePicker(
     modifier: Modifier = Modifier,
     playerVM: PlayerViewModel,
 ) {
-    val currentDecade =
-        if (playerVM.activePlayer == 1) playerVM.selectedDecade else playerVM.selectedDecadeFriend
+    DecadeBoard(
+        decade = playerVM.currentDecade,
+        canGoPrev = playerVM.canGoPrev,
+        canGoNext = playerVM.canGoNext,
+        onPrev = { playerVM.prevDecade() },
+        onNext = { playerVM.nextDecade() },
+        modifier = modifier
+    )
+}
 
-    val currentPlayerName =
-        if (playerVM.activePlayer == 1) playerVM.userName.ifEmpty { Players.PLAYER_1 }
-        else playerVM.friendName.ifEmpty { Players.PLAYER_2 }
-
-
+// Stateless-часть табло: работает в превью без ViewModel
+@Composable
+private fun DecadeBoard(
+    decade: Int,
+    canGoPrev: Boolean,
+    canGoNext: Boolean,
+    onPrev: () -> Unit,
+    onNext: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(14.dp)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
+            .clip(shape)
+            .background(DarkButtonPurple)
+            // Рамка отделяет табло от такой же тёмной кнопки "Сохранить" под ним
+            .border(2.dp, FieldBorder, shape)
+            .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Text(
-            text = stringResource(R.string.decade_title, currentPlayerName),
+            text = stringResource(R.string.decade_board_label),
             fontFamily = Nunito,
             fontWeight = FontWeight.Bold,
-            fontSize = 12.sp,
-            color = InkSoft,
-            modifier = Modifier.padding(bottom = 8.dp)
+            fontSize = 11.sp,
+            color = White
         )
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-            modifier = Modifier.wrapContentWidth()
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Text(
-                text = "<",
-                fontFamily = PressStart2P,
-                fontSize = 18.sp,
-                modifier = Modifier
-                    .clickable { playerVM.prevDecade() }
-                    .padding(12.dp),
-                color = AccentRed,
+            DecadeArrowButton(
+                iconRes = R.drawable.ic_chevron_left,
+                contentDescription = stringResource(R.string.decade_prev),
+                enabled = canGoPrev,
+                onClick = onPrev
             )
-
-            Box(
-                modifier = Modifier
-                    .background(White, RoundedCornerShape(14.dp))
-                    .border(1.dp, FieldBorder, RoundedCornerShape(14.dp))
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                Text(
-                    text = "${currentDecade}s",
-                    fontFamily = Nunito,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 15.sp,
-                    color = Black
-                )
-            }
-
             Text(
-                text = ">",
+                text = stringResource(R.string.decade_value, decade),
                 fontFamily = PressStart2P,
-                fontSize = 18.sp,
-                modifier = Modifier
-                    .clickable { playerVM.nextDecade() }
-                    .padding(12.dp),
-                color = AccentRed,
+                fontSize = 20.sp,
+                color = CardYellow,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                modifier = Modifier.weight(1f)
+            )
+            DecadeArrowButton(
+                iconRes = R.drawable.ic_chevron_right,
+                contentDescription = stringResource(R.string.decade_next),
+                enabled = canGoNext,
+                onClick = onNext
             )
         }
+    }
+}
+
+// Жёлтая квадратная кнопка 40dp в зоне касания 48dp; на краю списка выключена
+@Composable
+private fun DecadeArrowButton(
+    @DrawableRes iconRes: Int,
+    contentDescription: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .alpha(if (enabled) 1f else 0.35f),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(CardYellow)
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = contentDescription,
+                tint = DarkButtonPurple,
+                modifier = Modifier.size(24.dp)
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun DecadeBoardPreview() {
+    Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        DecadeBoard(decade = 1990, canGoPrev = true, canGoNext = true, onPrev = {}, onNext = {})
+        DecadeBoard(decade = 2020, canGoPrev = true, canGoNext = false, onPrev = {}, onNext = {})
     }
 }
 
