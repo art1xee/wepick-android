@@ -11,11 +11,13 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,10 +36,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -137,238 +142,302 @@ fun GenresScreen(
             modifier = Modifier.padding(bottom = 12.dp)
         )
 
-        // Карточка занимает всё оставшееся место, кнопка прижата к низу
-        RetroCard(
+        // Карточка занимает всё оставшееся место, кнопка прижата к низу.
+        // Box нужен, чтобы положить заставку смены игрока поверх карточки
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (compact) Modifier else Modifier.weight(1f))
         ) {
-            // Строка игрока: имя слева, номер шага справа
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(
-                        R.string.genres_player,
-                        playerVM.activePlayer,
-                        currentPlayerName
-                    ),
-                    fontFamily = Nunito,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 13.sp,
-                    color = CardYellow,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .weight(1f, fill = false)
-                        .background(DarkButtonPurple, RoundedCornerShape(50))
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.genres_step, if (dislikesStep) 1 else 2),
-                    fontFamily = PressStart2P,
-                    fontSize = 10.sp,
-                    color = InkSoft
-                )
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            // Баннер фазы: красный для дизлайков, бирюзовый для лайков, справа счётчик
-            Row(
+            RetroCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        if (dislikesStep) AccentRed else TextTeal,
-                        RoundedCornerShape(14.dp)
-                    )
-                    .padding(start = 12.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                    .then(if (compact) Modifier else Modifier.fillMaxHeight())
             ) {
-                Text(
-                    text = stringResource(if (dislikesStep) R.string.genres_step_dislike else R.string.genres_step_like),
-                    fontFamily = PressStart2P,
-                    fontSize = 12.sp,
-                    color = White
-                )
-                Text(
-                    text = stringResource(R.string.genres_counter, selectedCount),
-                    fontFamily = Nunito,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 12.sp,
-                    color = Black,
-                    modifier = Modifier
-                        .background(FieldBeige, RoundedCornerShape(50))
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                )
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            // Одна строка на 2 строки текста: либо подсказка, либо ошибка (плавная смена через Crossfade)
-            val errorText = playerVM.errorMessage
-            Crossfade(
-                targetState = errorText,
-                modifier = Modifier.fillMaxWidth(),
-                label = "hintOrError"
-            ) { error ->
-                if (error != null) {
-                    Text(
-                        text = error,
-                        fontFamily = Nunito,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp,
-                        color = AccentRed,
-                        minLines = 2,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                } else {
-                    Text(
-                        text = stringResource(if (dislikesStep) R.string.genres_hint_dislike else R.string.genres_hint_like),
-                        fontFamily = Nunito,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 12.sp,
-                        color = InkSoft,
-                        minLines = 2,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            // Индексы жанров, которые есть в API выбранного типа (индексы исходного списка не сдвигаются)
-            val visibleIndices =
-                genreList.indices.filter { GenresData.isGenreSupported(it, selectedType) }
-
-            // Сетка в одном месте; в обычном режиме прокручивается сама, в compact - вместе с экраном
-            val genreGrid: @Composable () -> Unit = {
-                // Сами режем список на ряды по 3: Row с weight(1f) делит ширину поровну и не переносит плитки
-                Column(
-                    modifier = if (compact) Modifier else Modifier.verticalScroll(gridScroll),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                // Строка игрока: имя слева, номер шага справа
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    visibleIndices.chunked(3).forEach { row ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            row.forEach { index ->
-                                val genre = genreList[index]
-
-                                // Логика блокировки живёт в PlayerViewModel
-                                val isLocked =
-                                    playerVM.isGenreLocked(index, isDislike = dislikesStep)
-
-                                val isSelected = if (dislikesStep) {
-                                    if (playerVM.activePlayer == 1) playerVM.selectedDislikes.contains(
-                                        index
-                                    ) else playerVM.selectedDislikesFriend.contains(index)
-                                } else {
-                                    if (playerVM.activePlayer == 1) playerVM.selectedLikes.contains(
-                                        index
-                                    ) else playerVM.selectedLikesFriend.contains(index)
-                                }
-
-                                GenreChip(
-                                    genre = genre,
-                                    iconRes = genreIconRes(enGenres.getOrNull(index) ?: ""),
-                                    modifier = Modifier.weight(1f),
-                                    isSelected = isSelected,
-                                    isLocked = isLocked,
-                                    isDislikeStep = dislikesStep,
-                                    onClick = {
-                                        if (isLocked) {
-                                            playerVM.showLockedError(lockedMessage)
-                                        } else {
-                                            playerVM.toggleGenre(index, isDislike = dislikesStep)
-                                        }
-                                    }
-                                )
-                            }
-                            // Неполный ряд добиваем пустышками, чтобы плитки оставались шириной 1/3
-                            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-                        }
-                    }
-                    // Запас под затухание, чтобы оно не закрывало последний ряд
-                    Spacer(Modifier.height(24.dp))
+                    Text(
+                        text = stringResource(
+                            R.string.genres_player,
+                            playerVM.activePlayer,
+                            currentPlayerName
+                        ),
+                        fontFamily = Nunito,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 13.sp,
+                        color = CardYellow,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .background(DarkButtonPurple, RoundedCornerShape(50))
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.genres_step, if (dislikesStep) 1 else 2),
+                        fontFamily = PressStart2P,
+                        fontSize = 10.sp,
+                        color = InkSoft
+                    )
                 }
-            }
 
-            if (compact) {
-                // Без weight и без затухания: ряды идут подряд, дальше кнопка
-                genreGrid()
-            } else {
-                // Сетка занимает всё свободное место карточки и прокручивается внутри
-                Box(
+                Spacer(Modifier.height(12.dp))
+
+                // Баннер фазы: красный для дизлайков, бирюзовый для лайков, справа счётчик
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f),
+                        .background(
+                            if (dislikesStep) AccentRed else TextTeal,
+                            RoundedCornerShape(14.dp)
+                        )
+                        .padding(start = 12.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    genreGrid()
+                    Text(
+                        text = stringResource(if (dislikesStep) R.string.genres_step_dislike else R.string.genres_step_like),
+                        fontFamily = PressStart2P,
+                        fontSize = 12.sp,
+                        color = White
+                    )
+                    Text(
+                        text = stringResource(R.string.genres_counter, selectedCount),
+                        fontFamily = Nunito,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 12.sp,
+                        color = Black,
+                        modifier = Modifier
+                            .background(FieldBeige, RoundedCornerShape(50))
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
 
-                    // Затухание внизу: только если есть что прокручивать дальше.
-                    // Обычный Box без clickable нажатия не перехватывает, плитки под ним нажимаются
-                    if (gridScroll.canScrollForward) {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .fillMaxWidth()
-                                .height(24.dp)
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(
-                                            CardYellow.copy(alpha = 0f),
-                                            CardYellow
-                                        )
-                                    )
-                                )
+                Spacer(Modifier.height(12.dp))
+
+                // Одна строка на 2 строки текста: либо подсказка, либо ошибка (плавная смена через Crossfade)
+                val errorText = playerVM.errorMessage
+                Crossfade(
+                    targetState = errorText,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = "hintOrError"
+                ) { error ->
+                    if (error != null) {
+                        Text(
+                            text = error,
+                            fontFamily = Nunito,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
+                            color = AccentRed,
+                            minLines = 2,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(if (dislikesStep) R.string.genres_hint_dislike else R.string.genres_hint_like),
+                            fontFamily = Nunito,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 12.sp,
+                            color = InkSoft,
+                            minLines = 2,
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
-            }
 
-            Spacer(modifier = Modifier.height(12.dp))
+                Spacer(Modifier.height(12.dp))
 
-            if (!dislikesStep) {
-                AnimatedVisibility(
-                    visible = true,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut(),
-                ) {
-                    DecadePicker(
-                        playerVM = playerVM,
-                        modifier = Modifier.padding(bottom = 6.dp)
-                    )
+                // Индексы жанров, которые есть в API выбранного типа (индексы исходного списка не сдвигаются)
+                val visibleIndices =
+                    genreList.indices.filter { GenresData.isGenreSupported(it, selectedType) }
+
+                // Сетка в одном месте; в обычном режиме прокручивается сама, в compact - вместе с экраном
+                val genreGrid: @Composable () -> Unit = {
+                    // Сами режем список на ряды по 3: Row с weight(1f) делит ширину поровну и не переносит плитки
+                    Column(
+                        modifier = if (compact) Modifier else Modifier.verticalScroll(gridScroll),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        visibleIndices.chunked(3).forEach { row ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                row.forEach { index ->
+                                    val genre = genreList[index]
+
+                                    // Логика блокировки живёт в PlayerViewModel
+                                    val isLocked =
+                                        playerVM.isGenreLocked(index, isDislike = dislikesStep)
+
+                                    val isSelected = if (dislikesStep) {
+                                        if (playerVM.activePlayer == 1) playerVM.selectedDislikes.contains(
+                                            index
+                                        ) else playerVM.selectedDislikesFriend.contains(index)
+                                    } else {
+                                        if (playerVM.activePlayer == 1) playerVM.selectedLikes.contains(
+                                            index
+                                        ) else playerVM.selectedLikesFriend.contains(index)
+                                    }
+
+                                    GenreChip(
+                                        genre = genre,
+                                        iconRes = genreIconRes(enGenres.getOrNull(index) ?: ""),
+                                        modifier = Modifier.weight(1f),
+                                        isSelected = isSelected,
+                                        isLocked = isLocked,
+                                        isDislikeStep = dislikesStep,
+                                        onClick = {
+                                            if (isLocked) {
+                                                playerVM.showLockedError(lockedMessage)
+                                            } else {
+                                                playerVM.toggleGenre(index, isDislike = dislikesStep)
+                                            }
+                                        }
+                                    )
+                                }
+                                // Неполный ряд добиваем пустышками, чтобы плитки оставались шириной 1/3
+                                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                            }
+                        }
+                        // Запас под затухание, чтобы оно не закрывало последний ряд
+                        Spacer(Modifier.height(24.dp))
+                    }
                 }
-            } else {
-                Spacer(modifier = Modifier.height(8.dp))
-            }
 
-            SaveGenres(
-                navController = navController,
-                modifier = Modifier.fillMaxWidth(),
-                route = "",
-                // Дизлайки необязательные, на шаге лайков нужен минимум 1 выбранный жанр.
-                enabled = dislikesStep || selectedCount >= 1,
-                onNextClick = {
-                    if (dislikesStep) {
-                        playerVM.currentStep = GenreStep.LIKES
-                    } else {
-                        if (playerVM.isPartnerFriend && playerVM.activePlayer == 1) {
-                            playerVM.activePlayer = 2
-                            playerVM.currentStep = GenreStep.DISLIKES
-                        } else {
-                            navController.navigate(ScreenNav.Summary.route)
+                if (compact) {
+                    // Без weight и без затухания: ряды идут подряд, дальше кнопка
+                    genreGrid()
+                } else {
+                    // Сетка занимает всё свободное место карточки и прокручивается внутри
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                    ) {
+                        genreGrid()
+
+                        // Затухание внизу: только если есть что прокручивать дальше.
+                        // Обычный Box без clickable нажатия не перехватывает, плитки под ним нажимаются
+                        if (gridScroll.canScrollForward) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .fillMaxWidth()
+                                    .height(24.dp)
+                                    .background(
+                                        Brush.verticalGradient(
+                                            listOf(
+                                                CardYellow.copy(alpha = 0f),
+                                                CardYellow
+                                            )
+                                        )
+                                    )
+                            )
                         }
                     }
                 }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                if (!dislikesStep) {
+                    AnimatedVisibility(
+                        visible = true,
+                        enter = fadeIn() + expandVertically(),
+                        exit = fadeOut(),
+                    ) {
+                        DecadePicker(
+                            playerVM = playerVM,
+                            modifier = Modifier.padding(bottom = 6.dp)
+                        )
+                    }
+                } else {
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+
+                SaveGenres(
+                    navController = navController,
+                    modifier = Modifier.fillMaxWidth(),
+                    route = "",
+                    // Дизлайки необязательные, на шаге лайков нужен минимум 1 выбранный жанр.
+                    enabled = dislikesStep || selectedCount >= 1,
+                    onNextClick = {
+                        if (dislikesStep) {
+                            playerVM.currentStep = GenreStep.LIKES
+                        } else {
+                            if (playerVM.isPartnerFriend && playerVM.activePlayer == 1) {
+                                playerVM.switchToFriend()
+                            } else {
+                                navController.navigate(ScreenNav.Summary.route)
+                            }
+                        }
+                    }
+                )
+            }
+
+            // Заставка "ход переходит". Имя берём текущего игрока: во время fadeOut
+            // activePlayer всё ещё 2, поэтому имя друга не пропадает
+            // Полное имя функции: иначе Kotlin берёт версию для Column из внешнего блока
+            androidx.compose.animation.AnimatedVisibility(
+                visible = playerVM.isPlayerSwitching,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier.matchParentSize()
+            ) {
+                PlayerSwitchOverlay(name = currentPlayerName, alignTop = compact)
+            }
+        }
+    }
+}
+
+// Плашка смены игрока поверх карточки Genres: перекрывает нажатия, пока видна
+@Composable
+private fun PlayerSwitchOverlay(name: String, alignTop: Boolean = false) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .clip(RoundedCornerShape(26.dp))
+            .background(DarkButtonPurple)
+            .border(2.dp, FieldBorder, RoundedCornerShape(26.dp))
+            // Глотаем касания: они не проходят к сетке и кнопке под плашкой.
+            // pointerInput, а не clickable: TalkBack не объявит плашку кнопкой
+            .pointerInput(Unit) { detectTapGestures { } }
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .padding(24.dp),
+        // В compact карточка выше экрана: текст по центру ушёл бы вниз, прижимаем к верху
+        contentAlignment = if (alignTop) Alignment.TopCenter else Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = stringResource(R.string.player_switch_label),
+                fontFamily = PressStart2P,
+                fontSize = 12.sp,
+                color = White,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = stringResource(R.string.player_switch_title, name),
+                fontFamily = PressStart2P,
+                fontSize = 18.sp,
+                lineHeight = 28.sp,
+                color = CardYellow,
+                textAlign = TextAlign.Center
             )
         }
+    }
+}
+
+@Preview
+@Composable
+private fun PlayerSwitchOverlayPreview() {
+    Box(Modifier.size(width = 360.dp, height = 480.dp)) {
+        PlayerSwitchOverlay(name = "Аня")
     }
 }
 

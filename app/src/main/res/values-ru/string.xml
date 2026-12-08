@@ -166,6 +166,8 @@
     <string name="decade_value">%1$ds</string>
     <string name="decade_prev">Предыдущее десятилетие</string>
     <string name="decade_next">Следующее десятилетие</string>
+    <string name="player_switch_label">ПЕРЕДАЙ ТЕЛЕФОН</string>
+    <string name="player_switch_title">Теперь выбирает\n%1$s</string>
     <string name="decade_label">Десятилетие:</string>
 
     <!-- SUMMARY -->

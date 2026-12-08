@@ -13,17 +13,26 @@ import com.example.wepick.data.repository.FirebaseUserRepository
 import com.example.wepick.domain.repository.UserRepository
 import com.example.wepick.util.GenreStep
 import com.example.wepick.util.Language
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 class PlayerViewModel(
     private val userRepository: UserRepository = FirebaseUserRepository()
 ) : ViewModel() {
 
+    // Корутина последней заставки смены игрока: отменяем её, чтобы старый таймер
+    // не спрятал новую заставку раньше срока
+    private var switchJob: Job? = null
 
     // Names
     var userName: String by mutableStateOf("")
     var friendName by mutableStateOf("")
+
+    // true - на Genres видна заставка смены игрока ("Теперь выбирает ...")
+    var isPlayerSwitching by mutableStateOf(false)
+        private set
 
     // Partner
     var isPartnerFriend by mutableStateOf(false)
@@ -71,6 +80,9 @@ class PlayerViewModel(
         } else if (activePlayer == 2 && currentStep == GenreStep.DISLIKES) {
             activePlayer = 1
             currentStep = GenreStep.LIKES
+            // Если "назад" нажали, пока висит заставка, прячем её сразу
+            isPlayerSwitching = false
+            switchJob?.cancel()
         }
     }
 
@@ -196,6 +208,18 @@ class PlayerViewModel(
                 .onFailure { e ->
                     e("PlayerViewModel", "Error loading userName", e)
                 }
+        }
+    }
+
+    // Ход переходит к другу: дизлайки игрока 2 и заставка с его именем на 1,5 секунды
+    fun switchToFriend() {
+        switchJob?.cancel()
+        activePlayer = 2
+        currentStep = GenreStep.DISLIKES
+        switchJob = viewModelScope.launch {
+            isPlayerSwitching = true
+            delay(2000.milliseconds)
+            isPlayerSwitching = false
         }
     }
 }

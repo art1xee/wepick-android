@@ -166,6 +166,8 @@
     <string name="decade_value">%1$ds</string>
     <string name="decade_prev">Previous decade</string>
     <string name="decade_next">Next decade</string>
+    <string name="player_switch_label">PASS THE PHONE</string>
+    <string name="player_switch_title">Now picking:\n%1$s</string>
     <string name="decade_label">Decade: </string>
 
     <!-- SUMMARY -->
