@@ -1,5 +1,6 @@
 package com.example.wepick.viewmodel
 
+import android.util.Log.e
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -8,15 +9,20 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.wepick.data.local.GenresData
+import com.example.wepick.data.repository.FirebaseUserRepository
+import com.example.wepick.domain.repository.UserRepository
 import com.example.wepick.util.GenreStep
 import com.example.wepick.util.Language
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-class PlayerViewModel : ViewModel() {
+class PlayerViewModel(
+    private val userRepository: UserRepository = FirebaseUserRepository()
+) : ViewModel() {
+
 
     // Names
-    var userName by mutableStateOf("")
+    var userName: String by mutableStateOf("")
     var friendName by mutableStateOf("")
 
     // Partner
@@ -34,6 +40,19 @@ class PlayerViewModel : ViewModel() {
     fun updateUserName(name: String) {
         userName = name
     }
+
+    init {
+        viewModelScope.launch {
+            userRepository.authStateFlow.collect { isAuth ->
+                if (isAuth) {
+                    loadUserName()
+                } else {
+                    userName = ""
+                }
+            }
+        }
+    }
+
 
     // Active player and step
     var activePlayer by mutableIntStateOf(1)
@@ -164,6 +183,20 @@ class PlayerViewModel : ViewModel() {
         _selectedLikes.clear()
         _selectedDislikesFriend.clear()
         _selectedLikesFriend.clear()
+    }
+
+
+    // Загружает имя пользователя, чтобы брался юзер и он показывался в строке, когда пользователь выбирает жанры
+    fun loadUserName() {
+        viewModelScope.launch {
+            userRepository.getUserProfile()
+                .onSuccess { profile ->
+                    userName = profile?.name ?: ""
+                }
+                .onFailure { e ->
+                    e("PlayerViewModel", "Error loading userName", e)
+                }
+        }
     }
 }
 
