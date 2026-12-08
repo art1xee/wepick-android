@@ -1,5 +1,6 @@
 package com.example.wepick.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -110,6 +111,12 @@ fun GenresScreen(
     val gridScroll = remember(playerVM.activePlayer, playerVM.currentStep) { ScrollState(0) }
     val outerScroll = remember(playerVM.activePlayer, playerVM.currentStep) { ScrollState(0) }
 
+    // Системное "назад": на первой фазе выключен, и экран закрывает навигация,
+    // на остальных фазах шагаем назад внутри экрана
+    BackHandler(enabled = !playerVM.isFirstGenrePhase) {
+        playerVM.prevStep()
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -118,10 +125,15 @@ fun GenresScreen(
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // TODO: на шаге 4 заменить на "назад по фазам" (лайки -> дизлайки -> предыдущий игрок)
         ScreenHeader(
             title = stringResource(R.string.genres_screen_title),
-            onBack = { navController.popBackStack() },
+            onBack = {
+                if (playerVM.isFirstGenrePhase) {
+                    navController.popBackStack()
+                } else {
+                    playerVM.prevStep()
+                }
+            },
             modifier = Modifier.padding(bottom = 12.dp)
         )
 

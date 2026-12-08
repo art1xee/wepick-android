@@ -39,6 +39,22 @@ class PlayerViewModel : ViewModel() {
     var activePlayer by mutableIntStateOf(1)
     var currentStep by mutableStateOf(GenreStep.DISLIKES)
 
+    // Самая первая фаза экрана Genres (игрок 1, дизлайки): "назад" отсюда закрывает экран
+    val isFirstGenrePhase: Boolean
+        get() = activePlayer == 1 && currentStep == GenreStep.DISLIKES
+
+    // Шаг назад по фазам Genres: лайки -> дизлайки того же игрока,
+    // дизлайки игрока 2 -> лайки игрока 1. С первой фазы ничего не делает.
+    // Выбранные жанры не трогаем, чтобы при возврате выбор сохранился
+    fun prevStep() {
+        if (currentStep == GenreStep.LIKES) {
+            currentStep = GenreStep.DISLIKES
+        } else if (activePlayer == 2 && currentStep == GenreStep.DISLIKES) {
+            activePlayer = 1
+            currentStep = GenreStep.LIKES
+        }
+    }
+
     // Decades
     val decades = listOf(1920, 1930, 1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020)
     var selectedDecade by mutableIntStateOf(2000)
@@ -48,7 +64,7 @@ class PlayerViewModel : ViewModel() {
     // Стрелки на табло: листаем на 1 десятилетие вперёд или назад
     fun nextDecade() = changeDecade(+1)
     fun prevDecade() = changeDecade(-1)
-    
+
     // Декада игрока, который сейчас выбирает
     val currentDecade: Int
         get() = if (activePlayer == 1) selectedDecade else selectedDecadeFriend
