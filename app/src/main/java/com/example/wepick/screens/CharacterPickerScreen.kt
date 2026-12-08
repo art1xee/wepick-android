@@ -39,17 +39,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.wepick.viewmodel.MainViewModel
-import com.example.wepick.ui.components.NextButton
 import com.example.wepick.R
-import com.example.wepick.navigation.ScreenNav
 import com.example.wepick.data.local.characterList
+import com.example.wepick.navigation.ScreenNav
+import com.example.wepick.ui.components.NextButton
 import com.example.wepick.ui.theme.AccentRed
 import com.example.wepick.ui.theme.CardYellow
 import com.example.wepick.ui.theme.PressStart2P
 import com.example.wepick.ui.theme.PrimaryPurple
 import com.example.wepick.ui.theme.TextTeal
 import com.example.wepick.util.PartnerType
+import com.example.wepick.viewmodel.MainViewModel
 import com.example.wepick.viewmodel.PlayerViewModel
 
 @Composable
@@ -114,7 +114,7 @@ fun CharacterPickerScreen(
                 NextButton(
                     navController = navController,
                     modifier = Modifier,
-                    route = ScreenNav.Genres.route,
+                    route = "",
                     enabled = selectedChar != null,
                     onNextClick = {
                         selectedChar?.let { char ->
