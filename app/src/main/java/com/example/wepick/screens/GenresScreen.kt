@@ -98,6 +98,7 @@ fun GenresScreen(
     // Тип не выбран (только после сброса) - как в Summary, считаем, что это фильмы
     val selectedType = viewModel.selectedContentType.value ?: ContentType.Movie
     val lockedMessage = stringResource(R.string.genres_error_duplicate)
+    val genreLimit = stringResource(R.string.genre_error_limit)
 
 
     val currentPlayerName =
@@ -295,8 +296,13 @@ fun GenresScreen(
                                         onClick = {
                                             if (isLocked) {
                                                 playerVM.showLockedError(lockedMessage)
+                                            } else if (!isSelected && selectedCount >= PlayerViewModel.MAX_GENRES) {
+                                                playerVM.showLockedError(genreLimit)
                                             } else {
-                                                playerVM.toggleGenre(index, isDislike = dislikesStep)
+                                                playerVM.toggleGenre(
+                                                    index,
+                                                    isDislike = dislikesStep
+                                                )
                                             }
                                         }
                                     )

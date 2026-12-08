@@ -156,7 +156,8 @@
     <string name="genres_hint_dislike">Выберите до 3 жанров, которые не хотите смотреть</string>
     <string name="genres_hint_like">Выберите до 3 жанров, которые хотите посмотреть</string>
     <string name="genres_save_button">Сохранить!</string>
-    <string name="genres_error_duplicate">Этот жанр уже выбран!</string>
+    <string name="genres_error_duplicate">Этот жанр уже в другом списке</string>
+    <string name="genre_error_limit">Максимум 3 жанра</string>
     <string name="genre_state_like">нравится</string>
     <string name="genre_state_dislike">не нравится</string>
     <string name="genre_state_locked">заблокирован</string>

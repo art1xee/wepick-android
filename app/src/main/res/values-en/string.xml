@@ -156,7 +156,8 @@
     <string name="genres_hint_dislike">Pick up to 3 genres you don\'t want to watch</string>
     <string name="genres_hint_like">Pick up to 3 genres you want to watch</string>
     <string name="genres_save_button">Save!</string>
-    <string name="genres_error_duplicate">This genre is already chosen!</string>
+    <string name="genres_error_duplicate">This genre is already in the other list</string>
+    <string name="genre_error_limit">Maximum 3 genres</string>
     <string name="genre_state_like">liked</string>
     <string name="genre_state_dislike">disliked</string>
     <string name="genre_state_locked">locked</string>

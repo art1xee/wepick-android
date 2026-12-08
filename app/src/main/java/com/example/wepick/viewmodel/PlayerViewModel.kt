@@ -21,6 +21,10 @@ import kotlin.time.Duration.Companion.milliseconds
 class PlayerViewModel(
     private val userRepository: UserRepository = FirebaseUserRepository()
 ) : ViewModel() {
+    companion object {
+        // Сколько жанров можно выбрать в одном списке (лайки или дизлайки)
+        const val MAX_GENRES = 3
+    }
 
     // Корутина последней заставки смены игрока: отменяем её, чтобы старый таймер
     // не спрятал новую заставку раньше срока
@@ -147,7 +151,7 @@ class PlayerViewModel(
             if (isDislike) _selectedDislikesFriend else _selectedLikesFriend
         }
         if (list.contains(index)) list.remove(index)
-        else if (list.size < 3) list.add(index)
+        else if (list.size < MAX_GENRES) list.add(index)
     }
 
     fun prepareForGenres() {
@@ -223,10 +227,3 @@ class PlayerViewModel(
         }
     }
 }
-
-
-
-
-
-
-
