@@ -13,7 +13,6 @@ import com.example.wepick.data.repository.FirebaseUserRepository
 import com.example.wepick.domain.repository.UserRepository
 import com.example.wepick.util.GenreStep
 import com.example.wepick.util.Language
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -25,11 +24,7 @@ class PlayerViewModel(
         // Сколько жанров можно выбрать в одном списке (лайки или дизлайки)
         const val MAX_GENRES = 3
     }
-
-    // Корутина последней заставки смены игрока: отменяем её, чтобы старый таймер
-    // не спрятал новую заставку раньше срока
-    private var switchJob: Job? = null
-
+    
     // Names
     var userName: String by mutableStateOf("")
     var friendName by mutableStateOf("")
@@ -86,7 +81,6 @@ class PlayerViewModel(
             currentStep = GenreStep.LIKES
             // Если "назад" нажали, пока висит заставка, прячем её сразу
             isPlayerSwitching = false
-            switchJob?.cancel()
         }
     }
 
@@ -161,6 +155,7 @@ class PlayerViewModel(
         _selectedLikes.clear()
         _selectedLikesFriend.clear()
         _selectedDislikesFriend.clear()
+        isPlayerSwitching = false
     }
 
     // Error (заблокированное действие)
@@ -170,7 +165,7 @@ class PlayerViewModel(
     fun showLockedError(message: String) {
         viewModelScope.launch {
             errorMessage = message
-            delay(2000)
+            delay(2000.milliseconds)
             errorMessage = null
         }
     }
@@ -215,15 +210,15 @@ class PlayerViewModel(
         }
     }
 
-    // Ход переходит к другу: дизлайки игрока 2 и заставка с его именем на 1,5 секунды
+    // Ход переходит к другу: дизлайки игрока 2 и заставка с его именем
     fun switchToFriend() {
-        switchJob?.cancel()
         activePlayer = 2
         currentStep = GenreStep.DISLIKES
-        switchJob = viewModelScope.launch {
-            isPlayerSwitching = true
-            delay(2000.milliseconds)
-            isPlayerSwitching = false
-        }
+        isPlayerSwitching = true
     }
+
+    fun confirmPlayerReady() {
+        isPlayerSwitching = false
+    }
+
 }

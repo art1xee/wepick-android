@@ -56,6 +56,7 @@ import com.example.wepick.R
 import com.example.wepick.data.local.GenresData
 import com.example.wepick.data.model.ContentType
 import com.example.wepick.navigation.ScreenNav
+import com.example.wepick.ui.components.CustomMatchButton
 import com.example.wepick.ui.components.RetroCard
 import com.example.wepick.ui.components.SaveGenres
 import com.example.wepick.ui.components.ScreenHeader
@@ -395,15 +396,23 @@ fun GenresScreen(
                 exit = fadeOut(),
                 modifier = Modifier.matchParentSize()
             ) {
-                PlayerSwitchOverlay(name = currentPlayerName, alignTop = compact)
+                PlayerSwitchOverlay(
+                    name = currentPlayerName,
+                    alignTop = compact,
+                    onReady = { playerVM.confirmPlayerReady() }
+                )
             }
         }
     }
 }
 
-// Плашка смены игрока поверх карточки Genres: перекрывает нажатия, пока видна
+// Плашка смены игрока поверх карточки Genres: перекрывает нажатия, пока игрок не нажмёт "Готов(а)"
 @Composable
-private fun PlayerSwitchOverlay(name: String, alignTop: Boolean = false) {
+private fun PlayerSwitchOverlay(
+    name: String,
+    onReady: () -> Unit,
+    alignTop: Boolean = false
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -428,12 +437,31 @@ private fun PlayerSwitchOverlay(name: String, alignTop: Boolean = false) {
             )
             Spacer(Modifier.height(16.dp))
             Text(
-                text = stringResource(R.string.player_switch_title, name),
+                text = stringResource(R.string.player_switch_title),
                 fontFamily = PressStart2P,
-                fontSize = 18.sp,
-                lineHeight = 28.sp,
-                color = CardYellow,
+                fontSize = 14.sp,
+                lineHeight = 22.sp,
+                color = White,
                 textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(8.dp))
+            // Имя шрифтом Nunito: латиница в PressStart2P читается как кириллица
+            Text(
+                text = name,
+                fontFamily = Nunito,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 24.sp,
+                color = CardYellow,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(Modifier.height(24.dp))
+            // Кнопка внутри Box с pointerInput получает клик: у неё свой clickable ближе к касанию
+            CustomMatchButton(
+                text = stringResource(R.string.player_switch_ready),
+                color = CardYellow,
+                onClick = onReady
             )
         }
     }
@@ -443,7 +471,7 @@ private fun PlayerSwitchOverlay(name: String, alignTop: Boolean = false) {
 @Composable
 private fun PlayerSwitchOverlayPreview() {
     Box(Modifier.size(width = 360.dp, height = 480.dp)) {
-        PlayerSwitchOverlay(name = "Аня")
+        PlayerSwitchOverlay(name = "Аня", onReady = {})
     }
 }
 

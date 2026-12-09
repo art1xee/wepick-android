@@ -169,7 +169,8 @@
     <string name="decade_prev">Попереднє десятиліття</string>
     <string name="decade_next">Наступне десятиліття</string>
     <string name="player_switch_label">ПЕРЕДАЙ ТЕЛЕФОН</string>
-    <string name="player_switch_title">Тепер обирає\n%1$s</string>
+    <string name="player_switch_title">Тепер обирає</string>
+    <string name="player_switch_ready">Готовий(а)</string>
     <string name="decade_label">Десятиліття:</string>
 
     <!-- SUMMARY -->
