@@ -79,8 +79,8 @@ private fun BaseRetroButton(
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
-                enabled = true,
-                onClick = { if (enabled) onClick() }
+                enabled = enabled,
+                onClick = onClick
             )
             .background(containerColor, RoundedCornerShape(11.dp))
             .border(4.dp, Color(0xFF111111), RoundedCornerShape(11.dp))
@@ -205,14 +205,16 @@ fun FindContentButton(
         },
         modifier = modifier,
         enabled = enabled,
-        containerColor = if (enabled) AccentRed else Muted.copy(alpha = 0.5f),
+        // Тёмный вид как у SaveGenres; при неактивной кнопке светлый непрозрачный серый фон и чёрный текст
+        containerColor = if (enabled) DarkButtonPurple else Muted,
         showShadow = enabled,
         content = {
             Text(
                 text = text,
-                fontFamily = PressStart2P,
-                color = if (enabled) White else Black.copy(alpha = 0.5f),
-                fontSize = 16.sp
+                fontFamily = Nunito,
+                fontWeight = FontWeight.ExtraBold,
+                color = if (enabled) CardYellow else Black,
+                fontSize = 15.5.sp
             )
         }
     )

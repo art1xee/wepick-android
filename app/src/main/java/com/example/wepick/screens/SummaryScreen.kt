@@ -93,183 +93,195 @@ fun SummaryScreen(
         null -> ""
     }
 
+    // Внешний Column: сверху прокручиваемое содержимое, снизу закреплённая кнопка
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Top
+            .padding(horizontal = 16.dp)
+            .padding(top = 16.dp)
     ) {
-        // Шапка и плашка внутри прокрутки: в альбомной ориентации экран листается целиком
-        ScreenHeader(
-            title = stringResource(R.string.summary_screen_title),
-            onBack = { navController.popBackStack() },
-            modifier = Modifier.padding(bottom = 12.dp)
-        )
-
-        WatchingBadge(
-            text = stringResource(R.string.summary_watching, contentDisplayName.uppercase()),
-            modifier = Modifier.padding(bottom = 16.dp)
-        )
-
-        // Тёмная карточка VS: два игрока и "VS" между ними
-        val enGenres = GenresData.GENRES[Language.EN] ?: emptyList()
-        // Общие лайки считает общая функция правила подбора, в UI правило не дублируем
-        val plan = buildMatchPlan(
-            likes = playerVM.selectedLikes,
-            likesFriend = playerVM.selectedLikesFriend,
-            dislikes = playerVM.selectedDislikes,
-            dislikesFriend = playerVM.selectedDislikesFriend,
-            decade = playerVM.selectedDecade,
-            decadeFriend = playerVM.selectedDecadeFriend
-        )
-        val character = characterList.find { it.name == playerVM.selectedCharacterName }
-        val partnerName = if (isFriend) friendName else playerVM.selectedCharacterName
-        // Для TalkBack: при пустом имени называем игрока по роли
-        val roleYou = stringResource(R.string.summary_role_you)
-        val rolePartner = if (isFriend) stringResource(R.string.summary_role_friend)
-        else stringResource(R.string.summary_role_character)
-        val spokenName1 = userName.ifBlank { roleYou }
-        val spokenName2 = partnerName.ifBlank { rolePartner }
-
-        val groups = groupGenres(plan, playerVM.selectedLikes, playerVM.selectedLikesFriend)
-        val partnerImage = if (isFriend) null else character?.imageRes
-        val shape = RoundedCornerShape(22.dp)
-
         Column(
             modifier = Modifier
+                .weight(1f)
                 .fillMaxWidth()
-                .background(DarkButtonPurple, shape)
-                .border(2.dp, FieldBorder, shape)
-                .padding(horizontal = 14.dp, vertical = 12.dp)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Top
         ) {
-            // Шапка: игрок 1, "VS", игрок 2
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                PlayerAvatar(
-                    name = userName,
-                    photoUrl = playerVM.userPhotoUrl,
-                    imageRes = null,
-                    letterBackground = CardYellow,
-                    size = 44.dp
-                )
-                PlayerLabel(
-                    role = stringResource(R.string.summary_role_you),
-                    name = userName,
-                    alignEnd = false,
-                    modifier = Modifier.weight(1f).padding(start = 8.dp)
-                )
-                Text(
-                    text = "VS",
-                    fontFamily = PressStart2P,
-                    fontSize = 13.sp,
-                    color = CardYellow,
-                    modifier = Modifier.padding(horizontal = 6.dp).clearAndSetSemantics {}
-                )
-                PlayerLabel(
-                    role = if (isFriend) stringResource(R.string.summary_role_friend)
-                    else stringResource(R.string.summary_role_character),
-                    name = partnerName,
-                    alignEnd = true,
-                    modifier = Modifier.weight(1f).padding(end = 8.dp)
-                )
-                // У друга фото нет (не аккаунт), у бота картинка персонажа
-                PlayerAvatar(
-                    name = partnerName,
-                    photoUrl = null,
-                    imageRes = partnerImage,
-                    letterBackground = FriendColor,
-                    size = 44.dp
-                )
-            }
-            CardDivider(Modifier.padding(top = 12.dp))
+            // Шапка и плашка внутри прокрутки: в альбомной ориентации листается всё, кроме кнопки
+            ScreenHeader(
+                title = stringResource(R.string.summary_screen_title),
+                onBack = { navController.popBackStack() },
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
 
-            // Группа "ИЩЕМ": общие жанры или пустое состояние
-            GroupLabel(stringResource(R.string.summary_group_search))
-            if (groups.search.isEmpty()) {
-                NoCommonBlock()
-            } else {
-                GenreRows(
-                    indexes = groups.search,
-                    likes1 = playerVM.selectedLikes, dislikes1 = playerVM.selectedDislikes,
-                    likes2 = playerVM.selectedLikesFriend, dislikes2 = playerVM.selectedDislikesFriend,
-                    lang = lang, enGenres = enGenres, name1 = spokenName1, name2 = spokenName2,
-                    textColor = DarkButtonPurple, textWeight = FontWeight.ExtraBold, textSize = 15.sp,
-                    rowBackground = CardYellow, likeTint = DarkButtonPurple,
-                    commonLabel = stringResource(R.string.summary_common_genre)
-                )
-            }
-            if (groups.oneSide.isNotEmpty()) {
-                GroupLabel(stringResource(R.string.summary_group_one_side))
-                GenreRows(
-                    indexes = groups.oneSide,
-                    likes1 = playerVM.selectedLikes, dislikes1 = playerVM.selectedDislikes,
-                    likes2 = playerVM.selectedLikesFriend, dislikes2 = playerVM.selectedDislikesFriend,
-                    lang = lang, enGenres = enGenres, name1 = spokenName1, name2 = spokenName2,
-                    textColor = White.copy(alpha = 0.78f), textWeight = FontWeight.Bold, textSize = 15.sp
-                )
-            }
-            if (groups.exclude.isNotEmpty()) {
-                GroupLabel(stringResource(R.string.summary_group_exclude))
-                GenreRows(
-                    indexes = groups.exclude,
-                    likes1 = playerVM.selectedLikes, dislikes1 = playerVM.selectedDislikes,
-                    likes2 = playerVM.selectedLikesFriend, dislikes2 = playerVM.selectedDislikesFriend,
-                    lang = lang, enGenres = enGenres, name1 = spokenName1, name2 = spokenName2,
-                    textColor = SummaryDislike, textWeight = FontWeight.Bold, textSize = 15.sp,
-                    textDecoration = TextDecoration.LineThrough
+            // Тип не выбран (зашли в обход Selection): плашку не показываем
+            if (selectedType != null) {
+                WatchingBadge(
+                    text = stringResource(R.string.summary_watching, contentDisplayName.uppercase()),
+                    modifier = Modifier.padding(bottom = 16.dp)
                 )
             }
 
-            // Низ: десятилетия игроков и общий диапазон лет; читается одной фразой
-            CardDivider(Modifier.padding(top = 12.dp))
-            val yearsRange = "${plan.yearFrom} - ${plan.yearTo}"
-            val yearsLabel = stringResource(R.string.summary_years)
-            Row(
+            // Тёмная карточка VS: два игрока и "VS" между ними
+            val enGenres = GenresData.GENRES[Language.EN] ?: emptyList()
+            // Общие лайки считает общая функция правила подбора, в UI правило не дублируем
+            val plan = buildMatchPlan(
+                likes = playerVM.selectedLikes,
+                likesFriend = playerVM.selectedLikesFriend,
+                dislikes = playerVM.selectedDislikes,
+                dislikesFriend = playerVM.selectedDislikesFriend,
+                decade = playerVM.selectedDecade,
+                decadeFriend = playerVM.selectedDecadeFriend
+            )
+            val character = characterList.find { it.name == playerVM.selectedCharacterName }
+            val partnerName = if (isFriend) friendName else playerVM.selectedCharacterName
+            // Для TalkBack: при пустом имени называем игрока по роли
+            val roleYou = stringResource(R.string.summary_role_you)
+            val rolePartner = if (isFriend) stringResource(R.string.summary_role_friend)
+            else stringResource(R.string.summary_role_character)
+            val spokenName1 = userName.ifBlank { roleYou }
+            val spokenName2 = partnerName.ifBlank { rolePartner }
+
+            val groups = groupGenres(plan, playerVM.selectedLikes, playerVM.selectedLikesFriend)
+            val partnerImage = if (isFriend) null else character?.imageRes
+            val shape = RoundedCornerShape(22.dp)
+
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 10.dp)
-                    .clearAndSetSemantics { contentDescription = "$yearsLabel $yearsRange" },
-                // Десятилетия на одной линии с диапазоном
-                verticalAlignment = Alignment.Bottom
+                    .background(DarkButtonPurple, shape)
+                    .border(2.dp, FieldBorder, shape)
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.decade_value, playerVM.selectedDecade),
-                    fontFamily = PressStart2P, fontSize = 10.sp, color = SummaryMuted,
-                    modifier = Modifier.weight(1f)
-                )
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = yearsLabel,
-                        fontFamily = PressStart2P, fontSize = 8.sp, color = SummaryMuted
+                // Шапка: игрок 1, "VS", игрок 2
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    PlayerAvatar(
+                        name = userName,
+                        photoUrl = playerVM.userPhotoUrl,
+                        imageRes = null,
+                        letterBackground = CardYellow,
+                        size = 44.dp
+                    )
+                    PlayerLabel(
+                        role = stringResource(R.string.summary_role_you),
+                        name = userName,
+                        alignEnd = false,
+                        modifier = Modifier.weight(1f).padding(start = 8.dp)
                     )
                     Text(
-                        text = yearsRange,
-                        fontFamily = PressStart2P, fontSize = 13.sp, color = CardYellow,
-                        modifier = Modifier.padding(top = 4.dp)
+                        text = "VS",
+                        fontFamily = PressStart2P,
+                        fontSize = 13.sp,
+                        color = CardYellow,
+                        modifier = Modifier.padding(horizontal = 6.dp).clearAndSetSemantics {}
+                    )
+                    PlayerLabel(
+                        role = if (isFriend) stringResource(R.string.summary_role_friend)
+                        else stringResource(R.string.summary_role_character),
+                        name = partnerName,
+                        alignEnd = true,
+                        modifier = Modifier.weight(1f).padding(end = 8.dp)
+                    )
+                    // У друга фото нет (не аккаунт), у бота картинка персонажа
+                    PlayerAvatar(
+                        name = partnerName,
+                        photoUrl = null,
+                        imageRes = partnerImage,
+                        letterBackground = FriendColor,
+                        size = 44.dp
                     )
                 }
-                Text(
-                    text = stringResource(R.string.decade_value, playerVM.selectedDecadeFriend),
-                    fontFamily = PressStart2P, fontSize = 10.sp, color = SummaryMuted,
-                    textAlign = TextAlign.End,
-                    modifier = Modifier.weight(1f)
-                )
+                CardDivider(Modifier.padding(top = 12.dp))
+
+                // Группа "ИЩЕМ": общие жанры или пустое состояние
+                GroupLabel(stringResource(R.string.summary_group_search))
+                if (groups.search.isEmpty()) {
+                    NoCommonBlock()
+                } else {
+                    GenreRows(
+                        indexes = groups.search,
+                        likes1 = playerVM.selectedLikes, dislikes1 = playerVM.selectedDislikes,
+                        likes2 = playerVM.selectedLikesFriend, dislikes2 = playerVM.selectedDislikesFriend,
+                        lang = lang, enGenres = enGenres, name1 = spokenName1, name2 = spokenName2,
+                        textColor = DarkButtonPurple, textWeight = FontWeight.ExtraBold, textSize = 15.sp,
+                        rowBackground = CardYellow, likeTint = DarkButtonPurple,
+                        commonLabel = stringResource(R.string.summary_common_genre)
+                    )
+                }
+                if (groups.oneSide.isNotEmpty()) {
+                    GroupLabel(stringResource(R.string.summary_group_one_side))
+                    GenreRows(
+                        indexes = groups.oneSide,
+                        likes1 = playerVM.selectedLikes, dislikes1 = playerVM.selectedDislikes,
+                        likes2 = playerVM.selectedLikesFriend, dislikes2 = playerVM.selectedDislikesFriend,
+                        lang = lang, enGenres = enGenres, name1 = spokenName1, name2 = spokenName2,
+                        textColor = White.copy(alpha = 0.78f), textWeight = FontWeight.Bold, textSize = 15.sp
+                    )
+                }
+                if (groups.exclude.isNotEmpty()) {
+                    GroupLabel(stringResource(R.string.summary_group_exclude))
+                    GenreRows(
+                        indexes = groups.exclude,
+                        likes1 = playerVM.selectedLikes, dislikes1 = playerVM.selectedDislikes,
+                        likes2 = playerVM.selectedLikesFriend, dislikes2 = playerVM.selectedDislikesFriend,
+                        lang = lang, enGenres = enGenres, name1 = spokenName1, name2 = spokenName2,
+                        textColor = SummaryDislike, textWeight = FontWeight.Bold, textSize = 15.sp,
+                        textDecoration = TextDecoration.LineThrough
+                    )
+                }
+
+                // Низ: десятилетия игроков и общий диапазон лет; читается одной фразой
+                CardDivider(Modifier.padding(top = 12.dp))
+                val yearsRange = "${plan.yearFrom} - ${plan.yearTo}"
+                val yearsLabel = stringResource(R.string.summary_years)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp)
+                        .clearAndSetSemantics { contentDescription = "$yearsLabel $yearsRange" },
+                    // Десятилетия на одной линии с диапазоном
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    Text(
+                        text = stringResource(R.string.decade_value, playerVM.selectedDecade),
+                        fontFamily = PressStart2P, fontSize = 10.sp, color = SummaryMuted,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = yearsLabel,
+                            fontFamily = PressStart2P, fontSize = 8.sp, color = SummaryMuted
+                        )
+                        Text(
+                            text = yearsRange,
+                            fontFamily = PressStart2P, fontSize = 13.sp, color = CardYellow,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.decade_value, playerVM.selectedDecadeFriend),
+                        fontFamily = PressStart2P, fontSize = 10.sp, color = SummaryMuted,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
+
+            Spacer(Modifier.height(16.dp))
         }
 
-        Spacer(Modifier.height(24.dp))
-
+        // Кнопка вне прокрутки: всегда видна внизу экрана
         val isMatching by contentVM.isMatching
         FindContentButton(
             navController = navController,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
             route = "",
             text = stringResource(R.string.summary_find_button, contentDisplayName),
-            enabled = !isMatching,
+            enabled = !isMatching && selectedType != null,
             onNextClick = {
                 contentVM.processMatches(
                     type = viewModel.selectedContentType.value ?: ContentType.Movie,
@@ -282,7 +294,7 @@ fun SummaryScreen(
                     onDone = { viewModel.navigateToMatch(navController) })
             }
         )
-        Spacer(Modifier.height(30.dp))
+        Spacer(Modifier.height(24.dp))
     }
 }
 
@@ -344,7 +356,7 @@ private fun GroupLabel(text: String) {
         fontSize = 8.sp,
         color = SummaryMuted,
         modifier = Modifier
-            .padding(top = 12.dp, bottom = 6.dp)
+            .padding(top = 10.dp, bottom = 4.dp)
             .semantics { heading() }
     )
 }
@@ -416,7 +428,7 @@ private fun GenreRows(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 38.dp)
+                    .heightIn(min = 34.dp)
                     .then(if (rowBackground != null) Modifier.background(rowBackground, shape) else Modifier)
                     .clearAndSetSemantics {
                         contentDescription = rowDescription
