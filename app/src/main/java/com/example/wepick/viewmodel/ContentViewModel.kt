@@ -8,9 +8,11 @@ import com.example.wepick.BuildConfig
 import com.example.wepick.data.local.GenresData
 import com.example.wepick.data.model.ContentItem
 import com.example.wepick.data.model.ContentType
+import com.example.wepick.data.model.jikan.AnimeItem
 import com.example.wepick.data.model.jikan.toContentItem
 import com.example.wepick.data.model.tmdb.toContentItem
 import com.example.wepick.data.network.RetrofitClient
+import com.example.wepick.domain.buildMatchPlan
 import com.example.wepick.util.Language
 import com.example.wepick.util.Paging
 import kotlinx.coroutines.CancellationException
@@ -90,23 +92,24 @@ class ContentViewModel : ViewModel() {
         _isMatching.value = true
         matchJob = viewModelScope.launch {
             try {
+                val plan = buildMatchPlan(
+                    likes = selectedLikes,
+                    likesFriend = selectedLikesFriend,
+                    dislikes = selectedDislikes,
+                    dislikesFriend = selectedDislikesFriend,
+                    decade = selectedDecade,
+                    decadeFriend = selectedDecadeFriend
+                )
 
-                // Создание списка с пересечением в лайкнутых жанрах, т.е 1-й юзер выбрал [0,3,5] и 2-й юзер выбрал [3,5,7] => commonLikes = [3,5]
-                val commonLikes = selectedLikes.filter { index ->
-                    index in selectedLikesFriend
-                }
-
-                val allDislikes = (selectedDislikes + selectedDislikesFriend).distinct()
-                val dislikesIds = toApiGenreIds(allDislikes, type)
+                val dislikesIds = toApiGenreIds(plan.allDislikes, type)
+                val likesIds = toApiGenreIds(plan.commonLikes, type)
 
                 // Дизлайк важнее: жанр, который кто-то из участников не любит, не может быть общим лайком
                 // Сравниваем id API, а не номера жанров: у сериалов два жанра бывают с одним id (Action и Adventure = 10759)
-                val likesIds = toApiGenreIds(commonLikes, type)
                 val genreIds = likesIds.filter { it !in dislikesIds }
 
-
-                val minYear = minOf(selectedDecade, selectedDecadeFriend)
-                val maxYear = maxOf(selectedDecade, selectedDecadeFriend) + 9
+                val minYear = plan.yearFrom
+                val maxYear = plan.yearTo
 
                 // Пустой список -> null, тогда Retrofit не добавит параметр в запрос
                 val withoutGenres = dislikesIds.takeIf { it.isNotEmpty() }?.joinToString(",")
@@ -165,7 +168,7 @@ class ContentViewModel : ViewModel() {
     ) {
         val startDate = "$startYear-01-01"
         val endDate = "$endYear-12-31"
-        val results = mutableListOf<com.example.wepick.data.model.jikan.AnimeItem>()
+        val results = mutableListOf<AnimeItem>()
 
         for (page in 1..Paging.MAX_PAGES) {
             if (page > 1) delay(Paging.JIKAN_DELAY_MS)
