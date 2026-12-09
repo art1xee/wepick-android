@@ -174,16 +174,21 @@
     <string name="decade_label">Десятиліття:</string>
 
     <!-- SUMMARY -->
-    <string name="summary_title">Підсумок вибору</string>
-    <string name="summary_content_type">Тип контенту:</string>
     <string name="summary_screen_title">ЗВЕДЕННЯ</string>
     <string name="summary_watching">ДИВИМОСЬ: %1$s</string>
-    <string name="summary_user">Ви:</string>
-    <string name="summary_friend">Ім\'я друга:</string>
-    <string name="summary_character">Ім\'я персонажа:</string>
-    <string name="summary_likes">Хоче подивитися:</string>
-    <string name="summary_dislikes">Не хоче дивитися:</string>
+    <string name="summary_role_you">ВИ</string>
+    <string name="summary_role_friend">ДРУГ</string>
+    <string name="summary_role_character">ПЕРСОНАЖ</string>
+    <string name="summary_player_likes">%1$s: подобається</string>
+    <string name="summary_player_dislikes">%1$s: не подобається</string>
+    <string name="summary_player_none">%1$s: не обрано</string>
+    <string name="summary_common_genre">спільний жанр</string>
     <string name="summary_find_button">Знайти %1$s!</string>
+    <string name="summary_group_search">ШУКАЄМО</string>
+    <string name="summary_group_one_side">ПОДОБАЄТЬСЯ ОДНОМУ</string>
+    <string name="summary_group_exclude">ВИКЛЮЧАЄМО</string>
+    <string name="summary_no_common">Спільних жанрів немає: шукаємо будь-які, крім виключених</string>
+    <string name="summary_years">РОКИ</string>
 
     <!-- LOADING -->
     <string name="loading">Завантаження…</string>

@@ -173,16 +173,21 @@
     <string name="decade_label">Decade: </string>
 
     <!-- SUMMARY -->
-    <string name="summary_title">Selection Summary: </string>
-    <string name="summary_content_type">Content type:</string>
     <string name="summary_screen_title">SUMMARY</string>
     <string name="summary_watching">WATCHING: %1$s</string>
-    <string name="summary_user">You: </string>
-    <string name="summary_friend">Friends name: </string>
-    <string name="summary_character">Characters name: </string>
-    <string name="summary_likes">Want to watch: </string>
-    <string name="summary_dislikes">Don\'t want to watch:</string>
+    <string name="summary_role_you">YOU</string>
+    <string name="summary_role_friend">FRIEND</string>
+    <string name="summary_role_character">CHARACTER</string>
+    <string name="summary_player_likes">%1$s: likes</string>
+    <string name="summary_player_dislikes">%1$s: dislikes</string>
+    <string name="summary_player_none">%1$s: not picked</string>
+    <string name="summary_common_genre">shared genre</string>
     <string name="summary_find_button">Find %1$s!</string>
+    <string name="summary_group_search">SEARCHING</string>
+    <string name="summary_group_one_side">ONLY ONE LIKES</string>
+    <string name="summary_group_exclude">EXCLUDING</string>
+    <string name="summary_no_common">No shared genres: any genre except excluded</string>
+    <string name="summary_years">YEARS</string>
 
     <!-- LOADING -->
     <string name="loading">Loading…</string>

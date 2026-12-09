@@ -1,56 +1,69 @@
 package com.example.wepick.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.wepick.data.model.ContentType
-import com.example.wepick.ui.components.FindContentButton
-import com.example.wepick.ui.components.ScreenHeader
-import com.example.wepick.viewmodel.MainViewModel
 import com.example.wepick.R
 import com.example.wepick.data.local.GenresData
-import com.example.wepick.ui.theme.AccentRed
-import com.example.wepick.ui.theme.Black
+import com.example.wepick.data.local.characterList
+import com.example.wepick.data.model.ContentType
+import com.example.wepick.domain.buildMatchPlan
+import com.example.wepick.domain.groupGenres
+import com.example.wepick.ui.components.FindContentButton
+import com.example.wepick.ui.components.PlayerAvatar
+import com.example.wepick.ui.components.ScreenHeader
+import com.example.wepick.ui.components.genreIconRes
 import com.example.wepick.ui.theme.CardYellow
-import com.example.wepick.ui.theme.DecadeColor
-import com.example.wepick.ui.theme.DislikeContentColor
-import com.example.wepick.ui.theme.LikeContentColor
-import com.example.wepick.ui.theme.PressStart2P
 import com.example.wepick.ui.theme.DarkButtonPurple
 import com.example.wepick.ui.theme.FieldBorder
-import com.example.wepick.ui.theme.TextTeal
+import com.example.wepick.ui.theme.FriendColor
+import com.example.wepick.ui.theme.Nunito
+import com.example.wepick.ui.theme.PressStart2P
 import com.example.wepick.ui.theme.White
 import com.example.wepick.util.Language
 import com.example.wepick.viewmodel.ContentViewModel
+import com.example.wepick.viewmodel.MainViewModel
 import com.example.wepick.viewmodel.PlayerViewModel
 
 @Composable
@@ -100,64 +113,175 @@ fun SummaryScreen(
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
-        Card(
-            modifier = Modifier.fillMaxWidth(0.98f),
-            colors = CardDefaults.cardColors(containerColor = CardYellow),
-            shape = RoundedCornerShape(24.dp)
+        // Тёмная карточка VS: два игрока и "VS" между ними
+        val enGenres = GenresData.GENRES[Language.EN] ?: emptyList()
+        // Общие лайки считает общая функция правила подбора, в UI правило не дублируем
+        val plan = buildMatchPlan(
+            likes = playerVM.selectedLikes,
+            likesFriend = playerVM.selectedLikesFriend,
+            dislikes = playerVM.selectedDislikes,
+            dislikesFriend = playerVM.selectedDislikesFriend,
+            decade = playerVM.selectedDecade,
+            decadeFriend = playerVM.selectedDecadeFriend
+        )
+        val character = characterList.find { it.name == playerVM.selectedCharacterName }
+        val partnerName = if (isFriend) friendName else playerVM.selectedCharacterName
+        // Для TalkBack: при пустом имени называем игрока по роли
+        val roleYou = stringResource(R.string.summary_role_you)
+        val rolePartner = if (isFriend) stringResource(R.string.summary_role_friend)
+        else stringResource(R.string.summary_role_character)
+        val spokenName1 = userName.ifBlank { roleYou }
+        val spokenName2 = partnerName.ifBlank { rolePartner }
+
+        val groups = groupGenres(plan, playerVM.selectedLikes, playerVM.selectedLikesFriend)
+        val partnerImage = if (isFriend) null else character?.imageRes
+        val shape = RoundedCornerShape(22.dp)
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(DarkButtonPurple, shape)
+                .border(2.dp, FieldBorder, shape)
+                .padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
-            Column(
-                modifier = Modifier.padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+            // Шапка: игрок 1, "VS", игрок 2
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                // sections with users
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    ParticipantColumn(
-                        modifier = Modifier.weight(1f),
-                        label = stringResource(R.string.summary_user),
-                        name = userName,
-                        dislikes = playerVM.selectedDislikes,
-                        likes = playerVM.selectedLikes,
-                        decade = playerVM.selectedDecade,
-                        lang = lang
+                PlayerAvatar(
+                    name = userName,
+                    photoUrl = playerVM.userPhotoUrl,
+                    imageRes = null,
+                    letterBackground = CardYellow,
+                    size = 44.dp
+                )
+                PlayerLabel(
+                    role = stringResource(R.string.summary_role_you),
+                    name = userName,
+                    alignEnd = false,
+                    modifier = Modifier.weight(1f).padding(start = 8.dp)
+                )
+                Text(
+                    text = "VS",
+                    fontFamily = PressStart2P,
+                    fontSize = 13.sp,
+                    color = CardYellow,
+                    modifier = Modifier.padding(horizontal = 6.dp).clearAndSetSemantics {}
+                )
+                PlayerLabel(
+                    role = if (isFriend) stringResource(R.string.summary_role_friend)
+                    else stringResource(R.string.summary_role_character),
+                    name = partnerName,
+                    alignEnd = true,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp)
+                )
+                // У друга фото нет (не аккаунт), у бота картинка персонажа
+                PlayerAvatar(
+                    name = partnerName,
+                    photoUrl = null,
+                    imageRes = partnerImage,
+                    letterBackground = FriendColor,
+                    size = 44.dp
+                )
+            }
+            CardDivider(Modifier.padding(top = 12.dp))
+
+            // Группа "ИЩЕМ": общие жанры или пустое состояние
+            GroupLabel(stringResource(R.string.summary_group_search))
+            if (groups.search.isEmpty()) {
+                NoCommonBlock()
+            } else {
+                GenreRows(
+                    indexes = groups.search,
+                    likes1 = playerVM.selectedLikes, dislikes1 = playerVM.selectedDislikes,
+                    likes2 = playerVM.selectedLikesFriend, dislikes2 = playerVM.selectedDislikesFriend,
+                    lang = lang, enGenres = enGenres, name1 = spokenName1, name2 = spokenName2,
+                    textColor = DarkButtonPurple, textWeight = FontWeight.ExtraBold, textSize = 15.sp,
+                    rowBackground = CardYellow, likeTint = DarkButtonPurple,
+                    commonLabel = stringResource(R.string.summary_common_genre)
+                )
+            }
+            if (groups.oneSide.isNotEmpty()) {
+                GroupLabel(stringResource(R.string.summary_group_one_side))
+                GenreRows(
+                    indexes = groups.oneSide,
+                    likes1 = playerVM.selectedLikes, dislikes1 = playerVM.selectedDislikes,
+                    likes2 = playerVM.selectedLikesFriend, dislikes2 = playerVM.selectedDislikesFriend,
+                    lang = lang, enGenres = enGenres, name1 = spokenName1, name2 = spokenName2,
+                    textColor = White.copy(alpha = 0.78f), textWeight = FontWeight.Bold, textSize = 15.sp
+                )
+            }
+            if (groups.exclude.isNotEmpty()) {
+                GroupLabel(stringResource(R.string.summary_group_exclude))
+                GenreRows(
+                    indexes = groups.exclude,
+                    likes1 = playerVM.selectedLikes, dislikes1 = playerVM.selectedDislikes,
+                    likes2 = playerVM.selectedLikesFriend, dislikes2 = playerVM.selectedDislikesFriend,
+                    lang = lang, enGenres = enGenres, name1 = spokenName1, name2 = spokenName2,
+                    textColor = SummaryDislike, textWeight = FontWeight.Bold, textSize = 15.sp,
+                    textDecoration = TextDecoration.LineThrough
+                )
+            }
+
+            // Низ: десятилетия игроков и общий диапазон лет; читается одной фразой
+            CardDivider(Modifier.padding(top = 12.dp))
+            val yearsRange = "${plan.yearFrom} - ${plan.yearTo}"
+            val yearsLabel = stringResource(R.string.summary_years)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 10.dp)
+                    .clearAndSetSemantics { contentDescription = "$yearsLabel $yearsRange" },
+                // Десятилетия на одной линии с диапазоном
+                verticalAlignment = Alignment.Bottom
+            ) {
+                Text(
+                    text = stringResource(R.string.decade_value, playerVM.selectedDecade),
+                    fontFamily = PressStart2P, fontSize = 10.sp, color = SummaryMuted,
+                    modifier = Modifier.weight(1f)
+                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = yearsLabel,
+                        fontFamily = PressStart2P, fontSize = 8.sp, color = SummaryMuted
                     )
-                    ParticipantColumn(
-                        modifier = Modifier.weight(1f),
-                        label = if (isFriend) stringResource(R.string.summary_friend) else stringResource(
-                            R.string.summary_character
-                        ),
-                        name = if (isFriend) friendName else playerVM.selectedCharacterName,
-                        dislikes = playerVM.selectedDislikesFriend,
-                        likes = playerVM.selectedLikesFriend,
-                        decade = playerVM.selectedDecadeFriend,
-                        lang = lang
+                    Text(
+                        text = yearsRange,
+                        fontFamily = PressStart2P, fontSize = 13.sp, color = CardYellow,
+                        modifier = Modifier.padding(top = 4.dp)
                     )
                 }
-
-                Spacer(Modifier.height(30.dp))
-
-                val isMatching by contentVM.isMatching
-                FindContentButton(
-                    navController = navController,
-                    route = "",
-                    text = stringResource(R.string.summary_find_button, contentDisplayName),
-                    enabled = !isMatching,
-                    onNextClick = {
-                        contentVM.processMatches(
-                            type = viewModel.selectedContentType.value ?: ContentType.Movie,
-                            selectedLikes = playerVM.selectedLikes,
-                            selectedLikesFriend = playerVM.selectedLikesFriend,
-                            selectedDislikes = playerVM.selectedDislikes,
-                            selectedDislikesFriend = playerVM.selectedDislikesFriend,
-                            selectedDecade = playerVM.selectedDecade,
-                            selectedDecadeFriend = playerVM.selectedDecadeFriend,
-                            onDone = { viewModel.navigateToMatch(navController) })
-                    }
+                Text(
+                    text = stringResource(R.string.decade_value, playerVM.selectedDecadeFriend),
+                    fontFamily = PressStart2P, fontSize = 10.sp, color = SummaryMuted,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
+
+        Spacer(Modifier.height(24.dp))
+
+        val isMatching by contentVM.isMatching
+        FindContentButton(
+            navController = navController,
+            modifier = Modifier.fillMaxWidth(),
+            route = "",
+            text = stringResource(R.string.summary_find_button, contentDisplayName),
+            enabled = !isMatching,
+            onNextClick = {
+                contentVM.processMatches(
+                    type = viewModel.selectedContentType.value ?: ContentType.Movie,
+                    selectedLikes = playerVM.selectedLikes,
+                    selectedLikesFriend = playerVM.selectedLikesFriend,
+                    selectedDislikes = playerVM.selectedDislikes,
+                    selectedDislikesFriend = playerVM.selectedDislikesFriend,
+                    selectedDecade = playerVM.selectedDecade,
+                    selectedDecadeFriend = playerVM.selectedDecadeFriend,
+                    onDone = { viewModel.navigateToMatch(navController) })
+            }
+        )
         Spacer(Modifier.height(30.dp))
     }
 }
@@ -179,141 +303,180 @@ private fun WatchingBadge(text: String, modifier: Modifier = Modifier) {
     )
 }
 
+// Цвета карточки VS
+private val SummaryMuted = Color(0xFFB9A3D6)
+private val SummaryLike = Color(0xFF5FD3CC)
+private val SummaryDislike = Color(0xFFFF8A99)
+
+// Роль и имя игрока; у правого игрока выравнивание по правому краю
 @Composable
-fun ParticipantColumn(
-    modifier: Modifier,
-    label: String,
-    name: String,
-    dislikes: List<Int>,
-    likes: List<Int>,
-    decade: Int,
-    lang: String
-) {
+private fun PlayerLabel(role: String, name: String, alignEnd: Boolean, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier
-            .background(White.copy(alpha = 0.1f), RoundedCornerShape(12.dp))
-            .padding(8.dp)
+        modifier = modifier,
+        horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start
     ) {
-        Box {
-            Text(
-                text = "$label $name",
-                fontFamily = PressStart2P,
-                fontSize = 10.sp,
-                color = White,
-                modifier = Modifier.offset(x = 1.dp, y = 1.dp),
-                lineHeight = 12.sp,
-            )
-            // user name (red color with white shadow)
-            Text(
-                text = "$label $name",
-                fontFamily = PressStart2P,
-                fontSize = 10.sp,
-                color = AccentRed,
-                lineHeight = 12.sp,
-                modifier = Modifier.padding(bottom = 12.dp),
-            )
-        }
-
-        // genres dislikes
-        SummaryInfoBlock(
-            label = stringResource(R.string.summary_dislikes),
-            items = dislikes,
-            color = DislikeContentColor.copy(0.5f),
-            lang = lang,
+        Text(text = role, fontFamily = PressStart2P, fontSize = 8.sp, color = SummaryMuted)
+        // Имя шрифтом Nunito: латиница в PressStart2P читается как кириллица
+        Text(
+            text = name,
+            fontFamily = Nunito,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 16.sp,
+            color = White,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
+    }
+}
 
-        Spacer(Modifier.height(12.dp))
+// Тонкий разделитель внутри карточки
+@Composable
+private fun CardDivider(modifier: Modifier = Modifier) {
+    Spacer(modifier.fillMaxWidth().height(1.dp).background(FieldBorder.copy(alpha = 0.35f)))
+}
 
-        // genres likes
-        SummaryInfoBlock(
-            label = stringResource(R.string.summary_likes),
-            items = likes,
-            color = LikeContentColor.copy(0.5f),
-            lang = lang,
-        )
+// Подпись группы жанров
+@Composable
+private fun GroupLabel(text: String) {
+    Text(
+        text = text,
+        fontFamily = PressStart2P,
+        fontSize = 8.sp,
+        color = SummaryMuted,
+        modifier = Modifier
+            .padding(top = 12.dp, bottom = 6.dp)
+            .semantics { heading() }
+    )
+}
 
-        Spacer(Modifier.height(12.dp))
+// Пустое состояние "ИЩЕМ": блок с пунктирной рамкой
+@Composable
+private fun NoCommonBlock() {
+    val dashColor = CardYellow.copy(alpha = 0.45f)
+    Text(
+        text = stringResource(R.string.summary_no_common),
+        fontFamily = Nunito,
+        fontWeight = FontWeight.Bold,
+        fontSize = 13.sp,
+        color = CardYellow,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .drawBehind {
+                drawRoundRect(
+                    color = dashColor,
+                    cornerRadius = CornerRadius(10.dp.toPx()),
+                    style = Stroke(
+                        width = 2.dp.toPx(),
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f))
+                    )
+                )
+            }
+            .padding(12.dp)
+    )
+}
 
-        // decade block
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(DecadeColor, RoundedCornerShape(8.dp))
-                .padding(8.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.Start,
-        ) {
-            Text(
-                stringResource(R.string.decade_label),
-                fontFamily = PressStart2P,
-                fontSize = 7.sp,
-                color = TextTeal,
-                textAlign = TextAlign.Center
-            )
-            Text(
-                text = decade.toString(),
-                fontFamily = PressStart2P,
-                fontSize = 10.sp,
-                color = Black,
-                textAlign = TextAlign.Center
-            )
+// Список строк жанров одной группы
+@Composable
+private fun GenreRows(
+    indexes: List<Int>,
+    likes1: List<Int>,
+    dislikes1: List<Int>,
+    likes2: List<Int>,
+    dislikes2: List<Int>,
+    lang: String,
+    enGenres: List<String>,
+    name1: String,
+    name2: String,
+    textColor: Color,
+    textWeight: FontWeight,
+    textSize: TextUnit,
+    rowBackground: Color? = null,
+    likeTint: Color = SummaryLike,
+    textDecoration: TextDecoration? = null,
+    commonLabel: String? = null
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        indexes.forEach { index ->
+            // Название и иконка берутся по индексу и локали
+            val genreName = GenresData.GENRES[lang]?.getOrNull(index) ?: ""
+            val shape = RoundedCornerShape(10.dp)
+            // Одно описание на всю строку: жанр и состояние каждого игрока
+            val state1 = when {
+                index in likes1 -> stringResource(R.string.summary_player_likes, name1)
+                index in dislikes1 -> stringResource(R.string.summary_player_dislikes, name1)
+                else -> stringResource(R.string.summary_player_none, name1)
+            }
+            val state2 = when {
+                index in likes2 -> stringResource(R.string.summary_player_likes, name2)
+                index in dislikes2 -> stringResource(R.string.summary_player_dislikes, name2)
+                else -> stringResource(R.string.summary_player_none, name2)
+            }
+            val rowDescription = "$genreName. $state1. $state2"
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 38.dp)
+                    .then(if (rowBackground != null) Modifier.background(rowBackground, shape) else Modifier)
+                    .clearAndSetSemantics {
+                        contentDescription = rowDescription
+                        if (commonLabel != null) stateDescription = commonLabel
+                    },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                GenreBadgeCell(index in likes1, index in dislikes1, likeTint)
+                // Жанр по центру между значками: он общий для обоих игроков
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        painter = painterResource(genreIconRes(enGenres.getOrNull(index) ?: "")),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        colorFilter = ColorFilter.tint(textColor)
+                    )
+                    Text(
+                        text = genreName,
+                        fontFamily = Nunito,
+                        fontWeight = textWeight,
+                        fontSize = textSize,
+                        color = textColor,
+                        textDecoration = textDecoration,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        // fill = false: короткое название не растягивается и остаётся по центру,
+                        // длинное обрезается многоточием, а не выталкивает значок справа
+                        modifier = Modifier.padding(start = 8.dp).weight(1f, fill = false)
+                    )
+                }
+                GenreBadgeCell(index in likes2, index in dislikes2, likeTint)
+            }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+// Ячейка 40dp со значком игрока: лайк, дизлайк или чёрточка
 @Composable
-fun SummaryInfoBlock(label: String, items: List<Int>, color: Color, lang: String) {
-    Column(
-        modifier = Modifier
-            .background(White.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
-            .padding(4.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = label,
-            fontFamily = PressStart2P,
-            fontSize = 8.sp,
-            color = TextTeal,
-            modifier = Modifier.padding(bottom = 6.dp),
-            textAlign = TextAlign.Start,
-            lineHeight = 10.sp,
-            softWrap = true
-        )
-
-        FlowRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(color.copy(alpha = 0.8f), RoundedCornerShape(8.dp))
-                .padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-            maxItemsInEachRow = Int.MAX_VALUE
-        ) {
-            if (items.isEmpty()) {
-                Text("—", fontFamily = PressStart2P, fontSize = 8.sp, color = Black.copy(0.4f))
-            } else {
-                items.forEach { index ->
-                    val genreName = GenresData.GENRES[lang]?.getOrNull(index) ?: ""
-                    val dynamicFontSize = when {
-                        genreName.length > 18 -> 6.sp
-                        genreName.length > 12 -> 7.sp
-                        else -> 8.sp
-                    }
-
-                    Text(
-                        text = "• $genreName",
-                        fontFamily = PressStart2P,
-                        fontSize = dynamicFontSize,
-                        color = Black,
-                        softWrap = false,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.wrapContentWidth()
-                    )
-                }
-            }
+private fun GenreBadgeCell(isLike: Boolean, isDislike: Boolean, likeTint: Color) {
+    Box(modifier = Modifier.width(40.dp).height(38.dp), contentAlignment = Alignment.Center) {
+        when {
+            isLike -> Image(
+                painter = painterResource(R.drawable.ic_badge_like),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                colorFilter = ColorFilter.tint(likeTint)
+            )
+            isDislike -> Image(
+                painter = painterResource(R.drawable.ic_badge_dislike),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                colorFilter = ColorFilter.tint(SummaryDislike)
+            )
+            else -> Spacer(
+                Modifier.size(width = 8.dp, height = 2.dp).background(White.copy(alpha = 0.18f))
+            )
         }
     }
 }

@@ -173,16 +173,21 @@
     <string name="decade_label">Десятилетие:</string>
 
     <!-- SUMMARY -->
-    <string name="summary_title">Итоги выбора</string>
-    <string name="summary_content_type">Тип контента:</string>
     <string name="summary_screen_title">СВОДКА</string>
     <string name="summary_watching">СМОТРИМ: %1$s</string>
-    <string name="summary_user">Вы:</string>
-    <string name="summary_friend">Имя друга:</string>
-    <string name="summary_character">Имя персонажа:</string>
-    <string name="summary_likes">Хочет посмотреть:</string>
-    <string name="summary_dislikes">Не хочет смотреть:</string>
+    <string name="summary_role_you">ВЫ</string>
+    <string name="summary_role_friend">ДРУГ</string>
+    <string name="summary_role_character">ПЕРСОНАЖ</string>
+    <string name="summary_player_likes">%1$s: нравится</string>
+    <string name="summary_player_dislikes">%1$s: не нравится</string>
+    <string name="summary_player_none">%1$s: не выбрано</string>
+    <string name="summary_common_genre">общий жанр</string>
     <string name="summary_find_button">Найти %1$s!</string>
+    <string name="summary_group_search">ИЩЕМ</string>
+    <string name="summary_group_one_side">НРАВИТСЯ ОДНОМУ</string>
+    <string name="summary_group_exclude">ИСКЛЮЧАЕМ</string>
+    <string name="summary_no_common">Общих жанров нет: ищем любые, кроме исключённых</string>
+    <string name="summary_years">ГОДЫ</string>
 
     <!-- LOADING -->
     <string name="loading">Загрузка…</string>
