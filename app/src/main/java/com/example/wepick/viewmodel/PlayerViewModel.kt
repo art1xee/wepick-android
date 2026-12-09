@@ -24,7 +24,10 @@ class PlayerViewModel(
         // Сколько жанров можно выбрать в одном списке (лайки или дизлайки)
         const val MAX_GENRES = 3
     }
-    
+
+    // Ссылка на фото профиля, null = фото нет
+    var userPhotoUrl: String? by mutableStateOf(null)
+
     // Names
     var userName: String by mutableStateOf("")
     var friendName by mutableStateOf("")
@@ -53,14 +56,14 @@ class PlayerViewModel(
         viewModelScope.launch {
             userRepository.authStateFlow.collect { isAuth ->
                 if (isAuth) {
-                    loadUserName()
+                    loadUserProfile()
                 } else {
                     userName = ""
+                    userPhotoUrl = null
                 }
             }
         }
     }
-
 
     // Active player and step
     var activePlayer by mutableIntStateOf(1)
@@ -184,6 +187,7 @@ class PlayerViewModel(
     fun reset() {
         userName = ""
         friendName = ""
+        userPhotoUrl = null
         isPartnerFriend = false
         selectedCharacterName = ""
         activePlayer = 1
@@ -197,15 +201,16 @@ class PlayerViewModel(
     }
 
 
-    // Загружает имя пользователя, чтобы брался юзер и он показывался в строке, когда пользователь выбирает жанры
-    fun loadUserName() {
+    // Загружает имя и аватарку пользователя для экранов Genres и Summary
+    fun loadUserProfile() {
         viewModelScope.launch {
             userRepository.getUserProfile()
                 .onSuccess { profile ->
                     userName = profile?.name ?: ""
+                    userPhotoUrl = profile?.photoUrl
                 }
                 .onFailure { e ->
-                    e("PlayerViewModel", "Error loading userName", e)
+                    e("PlayerViewModel", "Error loading userName or userPhotoUrl", e)
                 }
         }
     }
