@@ -176,6 +176,8 @@
     <!-- SUMMARY -->
     <string name="summary_title">Підсумок вибору</string>
     <string name="summary_content_type">Тип контенту:</string>
+    <string name="summary_screen_title">ЗВЕДЕННЯ</string>
+    <string name="summary_watching">ДИВИМОСЬ: %1$s</string>
     <string name="summary_user">Ви:</string>
     <string name="summary_friend">Ім\'я друга:</string>
     <string name="summary_character">Ім\'я персонажа:</string>

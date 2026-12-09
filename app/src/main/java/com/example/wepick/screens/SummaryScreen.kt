@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.wepick.data.model.ContentType
 import com.example.wepick.ui.components.FindContentButton
+import com.example.wepick.ui.components.ScreenHeader
 import com.example.wepick.viewmodel.MainViewModel
 import com.example.wepick.R
 import com.example.wepick.data.local.GenresData
@@ -44,7 +45,8 @@ import com.example.wepick.ui.theme.DecadeColor
 import com.example.wepick.ui.theme.DislikeContentColor
 import com.example.wepick.ui.theme.LikeContentColor
 import com.example.wepick.ui.theme.PressStart2P
-import com.example.wepick.ui.theme.PrimaryPurple
+import com.example.wepick.ui.theme.DarkButtonPurple
+import com.example.wepick.ui.theme.FieldBorder
 import com.example.wepick.ui.theme.TextTeal
 import com.example.wepick.ui.theme.White
 import com.example.wepick.util.Language
@@ -81,13 +83,22 @@ fun SummaryScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(PrimaryPurple)
             .padding(16.dp)
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Top
     ) {
+        // Шапка и плашка внутри прокрутки: в альбомной ориентации экран листается целиком
+        ScreenHeader(
+            title = stringResource(R.string.summary_screen_title),
+            onBack = { navController.popBackStack() },
+            modifier = Modifier.padding(bottom = 12.dp)
+        )
 
+        WatchingBadge(
+            text = stringResource(R.string.summary_watching, contentDisplayName.uppercase()),
+            modifier = Modifier.padding(bottom = 16.dp)
+        )
 
         Card(
             modifier = Modifier.fillMaxWidth(0.98f),
@@ -98,56 +109,6 @@ fun SummaryScreen(
                 modifier = Modifier.padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
-                    text = stringResource(R.string.summary_title).uppercase(),
-                    fontFamily = PressStart2P,
-                    color = TextTeal,
-                    fontSize = 16.sp,
-                    modifier = Modifier.padding(bottom = 20.dp)
-                )
-
-                // type content (red color with white shadow)
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 24.dp)
-                        .background(White.copy(alpha = 0.4f), RoundedCornerShape(12.dp))
-                        .border(2.dp, AccentRed, RoundedCornerShape(12.dp))
-                        .padding(12.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = "${stringResource(R.string.summary_content_type)} ",
-                            fontFamily = PressStart2P,
-                            fontSize = 12.sp,
-                            color = TextTeal
-                        )
-                        Box {
-                            Text(
-                                text = contentDisplayName,
-                                fontFamily = PressStart2P,
-                                fontSize = 11.sp,
-                                color = White,
-                                modifier = Modifier.offset(x = 1.dp, y = 1.dp),
-                                textAlign = TextAlign.Center,
-                                softWrap = true,
-                                lineHeight = 14.sp
-
-                            )
-                            Text(
-                                text = contentDisplayName,
-                                fontFamily = PressStart2P,
-                                fontSize = 11.sp,
-                                color = AccentRed,
-                                softWrap = true,
-                                textAlign = TextAlign.Center,
-                                lineHeight = 14.sp
-                            )
-                        }
-                    }
-                }
-
                 // sections with users
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -199,6 +160,23 @@ fun SummaryScreen(
         }
         Spacer(Modifier.height(30.dp))
     }
+}
+
+// Плашка "СМОТРИМ: ФИЛЬМЫ": тёмный фон, рамка, жёлтый текст
+@Composable
+private fun WatchingBadge(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        fontFamily = PressStart2P,
+        fontSize = 12.sp,
+        color = CardYellow,
+        textAlign = TextAlign.Center,
+        modifier = modifier
+            .fillMaxWidth()
+            .background(DarkButtonPurple, RoundedCornerShape(12.dp))
+            .border(2.dp, FieldBorder, RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+    )
 }
 
 @Composable

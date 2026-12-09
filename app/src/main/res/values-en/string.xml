@@ -175,6 +175,8 @@
     <!-- SUMMARY -->
     <string name="summary_title">Selection Summary: </string>
     <string name="summary_content_type">Content type:</string>
+    <string name="summary_screen_title">SUMMARY</string>
+    <string name="summary_watching">WATCHING: %1$s</string>
     <string name="summary_user">You: </string>
     <string name="summary_friend">Friends name: </string>
     <string name="summary_character">Characters name: </string>
