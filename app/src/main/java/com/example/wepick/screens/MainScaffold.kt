@@ -7,22 +7,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Games
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.PeopleOutline
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PersonOutline
-import androidx.compose.material.icons.outlined.Games
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.BottomAppBar
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -69,7 +63,7 @@ fun MainScaffold(
                     // Home bottom bar
                     IconsBottomBar(
                         navController = navController,
-                        isInclusive = true,
+                        isInclusive = false,
                         navRoute = ScreenNav.Home,
                         backRoute = ScreenNav.Home,
                         modifier = Modifier.weight(1f),
@@ -78,29 +72,6 @@ fun MainScaffold(
                         contentDescription = null,
                         tint = if (currentRoute == ScreenNav.Home.route) CardYellow else CardYellowSoft,
                     )
-
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(16.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        FloatingActionButton(
-                            onClick = {
-                                navController.navigate(ScreenNav.Selection.route) {
-                                    popUpTo(ScreenNav.Home.route)
-                                }
-                            },
-                            containerColor = CardYellow
-                        ) {
-                            Icon(
-                                imageVector = if (currentRoute == ScreenNav.Selection.route) Icons.Filled.Games else Icons.Outlined.Games,
-                                contentDescription = null,
-                                tint = DeepPurple
-                            )
-                        }
-                    }
-
 
                     // Profile bottom bar
                     IconsBottomBar(
@@ -113,17 +84,6 @@ fun MainScaffold(
                         tint = if (currentRoute == ScreenNav.ProfileSettingScreen.route) CardYellow else CardYellowSoft,
                         isInclusive = false
                     )
-                    IconsBottomBar(
-                        navController = navController,
-                        navRoute = ScreenNav.Partner,
-                        backRoute = ScreenNav.Home,
-                        modifier = Modifier.weight(1f),
-                        imageVector = if (currentRoute == ScreenNav.Partner.route) Icons.Filled.People else Icons.Filled.PeopleOutline,
-                        contentDescription = null,
-                        tint = if (currentRoute == ScreenNav.Partner.route) CardYellow else CardYellowSoft,
-                        isInclusive = false
-                    )
-
 
                 }
             }
@@ -170,6 +130,7 @@ fun IconsBottomBar(
     IconButton(
         onClick = {
             navController.navigate(navRoute.route) {// the route where user gonna be after press the bottom bar button
+                launchSingleTop = true
                 popUpTo(backRoute.route) {
                     inclusive =
                         isInclusive // if the screen 'inclusive' the value MUST be "TRUE" in other situations use "FALSE"

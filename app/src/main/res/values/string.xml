@@ -240,4 +240,13 @@
     <string name="help_contact_button">Написати в підтримку</string>
     <string name="help_contact_email" translatable="false">support@wepick.app</string>
 
+    <!-- HOME -->
+    <string name="home_greeting">ПРИВІТ,</string>
+    <string name="home_logo_description">Логотип WePick!</string>
+    <string name="home_what_watch">ЩО ДИВИМОСЬ?</string>
+    <string name="home_start">ПОЧАТИ ПІДБІР</string>
+    <string name="home_hint">Спочатку обери, що дивимось</string>
+    <string name="home_open_profile">Відкрити профіль</string>
+    <string name="home_character_of_day">ПЕРСОНАЖ ДНЯ</string>
+    <string name="home_watch_with">Дивитися з %1$s</string>
 </resources>

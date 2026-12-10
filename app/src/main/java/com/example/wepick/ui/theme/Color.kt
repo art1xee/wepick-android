@@ -67,3 +67,8 @@ val borderLikesShadow = Color(0xff4d79ff)
 val DislikeContentColor = Color(0xffff6b6b)
 val LikeContentColor = Color(0x3344FF44)
 val DecadeColor = Color(0x334444FF)
+
+// Home: подписи и акценты
+val LavenderText = Color(0xFFB9A3D6)
+val SoftLavender = Color(0xFFE6DAF5)
+val LikeTeal = Color(0xFF5FD3CC)

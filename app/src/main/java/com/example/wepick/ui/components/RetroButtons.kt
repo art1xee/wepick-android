@@ -220,6 +220,33 @@ fun FindContentButton(
     )
 }
 
+// Общая тёмная кнопка без навигации: действие задаёт вызывающий экран
+@Composable
+fun DarkRetroButton(
+    onClick: () -> Unit,
+    text: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    BaseRetroButton(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        containerColor = if (enabled) DarkButtonPurple else Muted,
+        showShadow = enabled,
+        content = {
+            Text(
+                text = text,
+                fontFamily = PressStart2P,
+                maxLines = 1,
+                softWrap = false,
+                color = if (enabled) CardYellow else Black,
+                fontSize = 14.sp
+            )
+        }
+    )
+}
+
 // button for choose content type
 @Composable
 fun ContentTypeButton(

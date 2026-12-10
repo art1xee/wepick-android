@@ -239,4 +239,13 @@
     <string name="help_contact_button">Email support</string>
     <string name="help_contact_email" translatable="false">support@wepick.app</string>
 
+    <!-- HOME -->
+    <string name="home_greeting">HELLO,</string>
+    <string name="home_logo_description">WePick! logo</string>
+    <string name="home_what_watch">WHAT TO WATCH?</string>
+    <string name="home_start">START PICKING</string>
+    <string name="home_hint">Pick what to watch first</string>
+    <string name="home_open_profile">Open profile</string>
+    <string name="home_character_of_day">CHARACTER OF THE DAY</string>
+    <string name="home_watch_with">Watch with %1$s</string>
 </resources>

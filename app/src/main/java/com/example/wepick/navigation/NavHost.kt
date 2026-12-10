@@ -9,7 +9,7 @@ import com.example.wepick.screens.AuthTransitionScreen
 import com.example.wepick.screens.CharacterPickerScreen
 import com.example.wepick.screens.FriendNameScreen
 import com.example.wepick.screens.GenresScreen
-import com.example.wepick.screens.HomeScreen
+import com.example.wepick.screens.HomeRoute
 import com.example.wepick.screens.MainScreen
 import com.example.wepick.screens.MatchScreen
 import com.example.wepick.screens.PartnerScreen
@@ -117,7 +117,7 @@ fun NavGraph(
             ProfileSetup(navController, profileViewModel, modifier = Modifier)
         }
         composable(ScreenNav.Home.route) {
-            HomeScreen(navController, authViewModel, profileViewModel)
+            HomeRoute(navController, viewModel, playerVM)
         }
         composable(ScreenNav.ProfileSettingScreen.route) {
             ProfileSettingScreen(
@@ -130,7 +130,7 @@ fun NavGraph(
             ProfileEditScreen(navController, profileViewModel, modifier = Modifier)
         }
         composable(ScreenNav.SignUp.route) {
-            SignUpScreen(navController,  modifier = Modifier, authViewModel)
+            SignUpScreen(navController, modifier = Modifier, authViewModel)
         }
         composable(ScreenNav.Login.route) {
             LoginScreen(navController, modifier = Modifier, playerVM, authViewModel)

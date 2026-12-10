@@ -27,3 +27,11 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+Иконки `ic_check` и `ic_play` нарисованы вручную в пиксельном стиле pixelarticons (24x24, сетка 2px), сторонний код не используется. ## Иконки типов контента (SVG Repo, svgrepo.com)
+
+Совпадение с конкретной страницей иконки ещё не подтверждено, атрибуция указана с запасом.
+
+- `ic_type_tv`: "Tv Series", коллекция "Various Color Line Icons", автор Kate Musaieva, лицензия PD (вероятно https://www.svgrepo.com/svg/492626/tv-series).
+- `ic_type_anime`: "Star", вероятно коллекция "Dazzle Line Icons", автор Dazzle UI, лицензия CC BY 4.0 (https://www.svgrepo.com/svg/533052/star). Изменения: перекрашена в белый, цвет задаётся в приложении.
+- `ic_type_movie`: "Movies", SVG Repo License (https://www.svgrepo.com/page/licensing/), конкретная страница не установлена.

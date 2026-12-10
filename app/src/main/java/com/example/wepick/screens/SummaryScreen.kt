@@ -58,6 +58,7 @@ import com.example.wepick.ui.theme.CardYellow
 import com.example.wepick.ui.theme.DarkButtonPurple
 import com.example.wepick.ui.theme.FieldBorder
 import com.example.wepick.ui.theme.FriendColor
+import com.example.wepick.ui.theme.LikeTeal
 import com.example.wepick.ui.theme.Nunito
 import com.example.wepick.ui.theme.PressStart2P
 import com.example.wepick.ui.theme.White
@@ -343,7 +344,6 @@ private fun WatchingBadge(text: String, modifier: Modifier = Modifier) {
 
 // Цвета карточки VS
 private val SummaryMuted = Color(0xFFB9A3D6)
-private val SummaryLike = Color(0xFF5FD3CC)
 private val SummaryDislike = Color(0xFFFF8A99)
 
 // Роль и имя игрока; у правого игрока выравнивание по правому краю
@@ -440,7 +440,7 @@ private fun GenreRows(
     textWeight: FontWeight,
     textSize: TextUnit,
     rowBackground: Color? = null,
-    likeTint: Color = SummaryLike,
+    likeTint: Color = LikeTeal,
     textDecoration: TextDecoration? = null,
     commonLabel: String? = null
 ) {
