@@ -123,7 +123,10 @@ fun CharacterPickerScreen(
                             // Сначала очищаем жанры, потом генерируем профиль бота,
                             // иначе prepareForGenres() сотрёт жанры персонажа
                             playerVM.prepareForGenres()
-                            playerVM.generateCharacterFullProfile()
+                            playerVM.generateCharacterFullProfile(
+                                character = char,
+                                type = viewModel.selectedContentType.value ?: return@NextButton
+                            )
                             navController.navigate(ScreenNav.Genres.route)
                         }
                     }

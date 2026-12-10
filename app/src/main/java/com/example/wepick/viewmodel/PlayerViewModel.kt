@@ -8,7 +8,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.wepick.data.local.Character
 import com.example.wepick.data.local.GenresData
+import com.example.wepick.data.model.ContentType
 import com.example.wepick.data.repository.FirebaseUserRepository
 import com.example.wepick.domain.repository.UserRepository
 import com.example.wepick.util.GenreStep
@@ -174,13 +176,25 @@ class PlayerViewModel(
     }
 
     // Character
-    fun generateCharacterFullProfile() {
-        val indices = GenresData.GENRES[Language.EN]!!.indices.toList().shuffled()
+    fun generateCharacterFullProfile(character: Character, type: ContentType) {
+        val likes = pickGenres(character.likes, type)
+        val dislikes = pickGenres(character.dislikes, type)
+        val decade = character.decade
+
         _selectedLikesFriend.clear()
-        _selectedLikesFriend.addAll(indices.take(3))
+        _selectedLikesFriend.addAll(likes)
         _selectedDislikesFriend.clear()
-        _selectedDislikesFriend.addAll(indices.drop(3).take(3))
-        selectedDecadeFriend = decades.random()
+        _selectedDislikesFriend.addAll(dislikes)
+        selectedDecadeFriend = decade
+    }
+
+    private fun pickGenres(names: List<String>, type: ContentType): List<Int> {
+        val enGenres = GenresData.GENRES[Language.EN]!!
+        return names.map { name ->
+            enGenres.indexOf(name)
+        }.filter { index ->
+            index != -1 && GenresData.isGenreSupported(index, type)
+        }.take(3)
     }
 
     // Reset
