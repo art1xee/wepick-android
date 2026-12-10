@@ -118,7 +118,10 @@ fun SummaryScreen(
             // Тип не выбран (зашли в обход Selection): плашку не показываем
             if (selectedType != null) {
                 WatchingBadge(
-                    text = stringResource(R.string.summary_watching, contentDisplayName.uppercase()),
+                    text = stringResource(
+                        R.string.summary_watching,
+                        contentDisplayName.uppercase()
+                    ),
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
             }
@@ -170,21 +173,27 @@ fun SummaryScreen(
                         role = stringResource(R.string.summary_role_you),
                         name = userName,
                         alignEnd = false,
-                        modifier = Modifier.weight(1f).padding(start = 8.dp)
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = 8.dp)
                     )
                     Text(
                         text = "VS",
                         fontFamily = PressStart2P,
                         fontSize = 13.sp,
                         color = CardYellow,
-                        modifier = Modifier.padding(horizontal = 6.dp).clearAndSetSemantics {}
+                        modifier = Modifier
+                            .padding(horizontal = 6.dp)
+                            .clearAndSetSemantics {}
                     )
                     PlayerLabel(
                         role = if (isFriend) stringResource(R.string.summary_role_friend)
                         else stringResource(R.string.summary_role_character),
                         name = partnerName,
                         alignEnd = true,
-                        modifier = Modifier.weight(1f).padding(end = 8.dp)
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp)
                     )
                     // У друга фото нет (не аккаунт), у бота картинка персонажа
                     PlayerAvatar(
@@ -216,20 +225,34 @@ fun SummaryScreen(
                     GroupLabel(stringResource(R.string.summary_group_one_side))
                     GenreRows(
                         indexes = groups.oneSide,
-                        likes1 = playerVM.selectedLikes, dislikes1 = playerVM.selectedDislikes,
-                        likes2 = playerVM.selectedLikesFriend, dislikes2 = playerVM.selectedDislikesFriend,
-                        lang = lang, enGenres = enGenres, name1 = spokenName1, name2 = spokenName2,
-                        textColor = White.copy(alpha = 0.78f), textWeight = FontWeight.Bold, textSize = 15.sp
+                        likes1 = playerVM.selectedLikes,
+                        dislikes1 = playerVM.selectedDislikes,
+                        likes2 = playerVM.selectedLikesFriend,
+                        dislikes2 = playerVM.selectedDislikesFriend,
+                        lang = lang,
+                        enGenres = enGenres,
+                        name1 = spokenName1,
+                        name2 = spokenName2,
+                        textColor = White.copy(alpha = 0.78f),
+                        textWeight = FontWeight.Bold,
+                        textSize = 15.sp
                     )
                 }
                 if (groups.exclude.isNotEmpty()) {
                     GroupLabel(stringResource(R.string.summary_group_exclude))
                     GenreRows(
                         indexes = groups.exclude,
-                        likes1 = playerVM.selectedLikes, dislikes1 = playerVM.selectedDislikes,
-                        likes2 = playerVM.selectedLikesFriend, dislikes2 = playerVM.selectedDislikesFriend,
-                        lang = lang, enGenres = enGenres, name1 = spokenName1, name2 = spokenName2,
-                        textColor = SummaryDislike, textWeight = FontWeight.Bold, textSize = 15.sp,
+                        likes1 = playerVM.selectedLikes,
+                        dislikes1 = playerVM.selectedDislikes,
+                        likes2 = playerVM.selectedLikesFriend,
+                        dislikes2 = playerVM.selectedDislikesFriend,
+                        lang = lang,
+                        enGenres = enGenres,
+                        name1 = spokenName1,
+                        name2 = spokenName2,
+                        textColor = SummaryDislike,
+                        textWeight = FontWeight.Bold,
+                        textSize = 15.sp,
                         textDecoration = TextDecoration.LineThrough
                     )
                 }
@@ -278,13 +301,16 @@ fun SummaryScreen(
         val isMatching by contentVM.isMatching
         FindContentButton(
             navController = navController,
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp),
             route = "",
             text = stringResource(R.string.summary_find_button, contentDisplayName),
             enabled = !isMatching && selectedType != null,
             onNextClick = {
+                val type = selectedType ?: return@FindContentButton
                 contentVM.processMatches(
-                    type = viewModel.selectedContentType.value ?: ContentType.Movie,
+                    type = type,
                     selectedLikes = playerVM.selectedLikes,
                     selectedLikesFriend = playerVM.selectedLikesFriend,
                     selectedDislikes = playerVM.selectedDislikes,
@@ -322,7 +348,12 @@ private val SummaryDislike = Color(0xFFFF8A99)
 
 // Роль и имя игрока; у правого игрока выравнивание по правому краю
 @Composable
-private fun PlayerLabel(role: String, name: String, alignEnd: Boolean, modifier: Modifier = Modifier) {
+private fun PlayerLabel(
+    role: String,
+    name: String,
+    alignEnd: Boolean,
+    modifier: Modifier = Modifier
+) {
     Column(
         modifier = modifier,
         horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start
@@ -344,7 +375,12 @@ private fun PlayerLabel(role: String, name: String, alignEnd: Boolean, modifier:
 // Тонкий разделитель внутри карточки
 @Composable
 private fun CardDivider(modifier: Modifier = Modifier) {
-    Spacer(modifier.fillMaxWidth().height(1.dp).background(FieldBorder.copy(alpha = 0.35f)))
+    Spacer(
+        modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(FieldBorder.copy(alpha = 0.35f))
+    )
 }
 
 // Подпись группы жанров
@@ -429,7 +465,12 @@ private fun GenreRows(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 34.dp)
-                    .then(if (rowBackground != null) Modifier.background(rowBackground, shape) else Modifier)
+                    .then(
+                        if (rowBackground != null) Modifier.background(
+                            rowBackground,
+                            shape
+                        ) else Modifier
+                    )
                     .clearAndSetSemantics {
                         contentDescription = rowDescription
                         if (commonLabel != null) stateDescription = commonLabel
@@ -460,7 +501,9 @@ private fun GenreRows(
                         overflow = TextOverflow.Ellipsis,
                         // fill = false: короткое название не растягивается и остаётся по центру,
                         // длинное обрезается многоточием, а не выталкивает значок справа
-                        modifier = Modifier.padding(start = 8.dp).weight(1f, fill = false)
+                        modifier = Modifier
+                            .padding(start = 8.dp)
+                            .weight(1f, fill = false)
                     )
                 }
                 GenreBadgeCell(index in likes2, index in dislikes2, likeTint)
@@ -472,7 +515,11 @@ private fun GenreRows(
 // Ячейка 40dp со значком игрока: лайк, дизлайк или чёрточка
 @Composable
 private fun GenreBadgeCell(isLike: Boolean, isDislike: Boolean, likeTint: Color) {
-    Box(modifier = Modifier.width(40.dp).height(38.dp), contentAlignment = Alignment.Center) {
+    Box(
+        modifier = Modifier
+            .width(40.dp)
+            .height(38.dp), contentAlignment = Alignment.Center
+    ) {
         when {
             isLike -> Image(
                 painter = painterResource(R.drawable.ic_badge_like),
@@ -480,14 +527,18 @@ private fun GenreBadgeCell(isLike: Boolean, isDislike: Boolean, likeTint: Color)
                 modifier = Modifier.size(18.dp),
                 colorFilter = ColorFilter.tint(likeTint)
             )
+
             isDislike -> Image(
                 painter = painterResource(R.drawable.ic_badge_dislike),
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
                 colorFilter = ColorFilter.tint(SummaryDislike)
             )
+
             else -> Spacer(
-                Modifier.size(width = 8.dp, height = 2.dp).background(White.copy(alpha = 0.18f))
+                Modifier
+                    .size(width = 8.dp, height = 2.dp)
+                    .background(White.copy(alpha = 0.18f))
             )
         }
     }
