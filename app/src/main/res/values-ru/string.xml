@@ -258,7 +258,22 @@
     <string name="favorite_filter_movie">Фильмы</string>
     <string name="favorite_filter_tv">Сериалы</string>
     <string name="favorite_filter_anime">Аниме</string>
-    <string name="favorite_sort_label">Сортировка: %1$s</string>
+    <string name="favorite_sort_desc">Сортировка: %1$s</string>
+    <string name="favorite_sort_short_added_new">Недавние</string>
+    <string name="favorite_sort_short_name">А-Я</string>
+    <string name="favorite_sort_short_year_new">Новые</string>
+    <string name="favorite_sort_short_year_old">Старые</string>
+    <string name="favorite_sort_short_rating_high">Рейтинг выше</string>
+    <string name="favorite_sort_short_rating_low">Рейтинг ниже</string>
+    <string name="favorite_no_overview">Описания нет</string>
+    <string name="favorite_show_overview">показать описание</string>
+    <string name="favorite_hide_overview">скрыть описание</string>
+    <plurals name="favorite_titles_count">
+        <item quantity="one">%d ТАЙТЛ</item>
+        <item quantity="few">%d ТАЙТЛА</item>
+        <item quantity="many">%d ТАЙТЛОВ</item>
+        <item quantity="other">%d ТАЙТЛА</item>
+    </plurals>
     <string name="favorite_sort_added_new">Сначала добавленные недавно</string>
     <string name="favorite_sort_name">По названию</string>
     <string name="favorite_sort_year_new">Сначала новые по году</string>

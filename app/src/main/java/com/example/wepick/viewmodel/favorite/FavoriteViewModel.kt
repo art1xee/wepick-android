@@ -15,16 +15,21 @@ class FavoriteViewModel : ViewModel() {
     // Сердечко: тайтл уже в избранном - убираем, нет - добавляем.
     // Старый список не меняем, а собираем новый: StateFlow замечает только новый объект
     fun toggleFavorite(item: ContentItem) {
-        // Берём текущее состояние из _uiState, а не создаём новое пустое через FavoritesUiState()
-        val state = _uiState.value
-        val newItems = if (state.isFavorite(item)) {
-            // оставляем все тайтлы, кроме этого: другой id ИЛИ другой тип
-            state.items.filter { it.id != item.id || it.mediaType != item.mediaType }
-        } else {
-            // старый список + этот тайтл
-            state.items + item
+        // Всё считаем внутри update из свежего state: двойной тап не потеряется
+        _uiState.update { state ->
+            // true = тайтл уже в избранном, значит удаляем
+            val removing = state.isFavorite(item)
+            val newItems = if (removing) {
+                // оставляем все тайтлы, кроме этого: другой id ИЛИ другой тип
+                state.items.filter { it.id != item.id || it.mediaType != item.mediaType }
+            } else {
+                // старый список + этот тайтл
+                state.items + item
+            }
+            // Удалили раскрытую карточку: закрываем её, иначе при повторном добавлении она откроется сама
+            val newExpanded = if (removing && state.isExpanded(item)) null else state.expanded
+            state.copy(items = newItems, expanded = newExpanded)
         }
-        _uiState.update { it.copy(items = newItems) }
     }
 
     // Поиск: экран передаёт текст из поля при каждом изменении
@@ -40,5 +45,14 @@ class FavoriteViewModel : ViewModel() {
     // Выбранная сортировка списка
     fun onSortChange(sort: FavoriteSort) {
         _uiState.update { it.copy(sort = sort) }
+    }
+
+    // Тап по карточке: открытую закрываем, иначе открываем эту (прошлая закроется сама).
+    // Новое значение считаем внутри update из state: двойной тап не потеряется
+    fun toggleExpanded(item: ContentItem) {
+        _uiState.update { state ->
+            val newExpanded = if (state.isExpanded(item)) null else item
+            state.copy(expanded = newExpanded)
+        }
     }
 }

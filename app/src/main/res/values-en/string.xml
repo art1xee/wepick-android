@@ -258,7 +258,20 @@
     <string name="favorite_filter_movie">Movies</string>
     <string name="favorite_filter_tv">Series</string>
     <string name="favorite_filter_anime">Anime</string>
-    <string name="favorite_sort_label">Sort: %1$s</string>
+    <string name="favorite_sort_desc">Sort: %1$s</string>
+    <string name="favorite_sort_short_added_new">Recent</string>
+    <string name="favorite_sort_short_name">A-Z</string>
+    <string name="favorite_sort_short_year_new">Newest</string>
+    <string name="favorite_sort_short_year_old">Oldest</string>
+    <string name="favorite_sort_short_rating_high">Top rated</string>
+    <string name="favorite_sort_short_rating_low">Lowest rated</string>
+    <string name="favorite_no_overview">No description</string>
+    <string name="favorite_show_overview">show description</string>
+    <string name="favorite_hide_overview">hide description</string>
+    <plurals name="favorite_titles_count">
+        <item quantity="one">%d TITLE</item>
+        <item quantity="other">%d TITLES</item>
+    </plurals>
     <string name="favorite_sort_added_new">Recently added first</string>
     <string name="favorite_sort_name">By title</string>
     <string name="favorite_sort_year_new">Newest year first</string>
