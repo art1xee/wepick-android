@@ -116,7 +116,7 @@ fun SummaryScreen(
                 modifier = Modifier.padding(bottom = 12.dp)
             )
 
-            // Тип не выбран (зашли в обход Selection): плашку не показываем
+            // Тип не выбран (зашли в обход Home): плашку не показываем
             if (selectedType != null) {
                 WatchingBadge(
                     text = stringResource(

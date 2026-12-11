@@ -24,8 +24,6 @@ sealed class ScreenNav(val route: String) {
     object Home : ScreenNav("home")
     object Main : ScreenNav("main")             // Экран ввода имени
 
-    object Selection : ScreenNav("selection")  // Выбор: Фильмы/ТВ/Аниме
-
     object Partner : ScreenNav("partner")      // Друг или Персонаж
 
     object FriendName : ScreenNav("friend_name")

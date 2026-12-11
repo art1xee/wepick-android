@@ -13,7 +13,6 @@ import com.example.wepick.screens.HomeRoute
 import com.example.wepick.screens.MainScreen
 import com.example.wepick.screens.MatchScreen
 import com.example.wepick.screens.PartnerScreen
-import com.example.wepick.screens.SelectionScreen
 import com.example.wepick.screens.SplashScreen
 import com.example.wepick.screens.SummaryScreen
 import com.example.wepick.screens.auth.forgot_password.ForgotPasswordScreen
@@ -145,9 +144,6 @@ fun NavGraph(
         }
         composable(ScreenNav.Main.route) {
             MainScreen(navController, viewModel, modifier = Modifier, playerVM)
-        }
-        composable(ScreenNav.Selection.route) {
-            SelectionScreen(navController, viewModel, modifier = Modifier, playerVM)
         }
         composable(ScreenNav.Partner.route) {
             PartnerScreen(navController, viewModel, playerVM, modifier = Modifier)

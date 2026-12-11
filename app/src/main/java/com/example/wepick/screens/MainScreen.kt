@@ -120,7 +120,7 @@ fun MainScreen(navController: NavController, viewModel: MainViewModel, modifier:
                 NextButton(
                     navController = navController,
                     modifier = modifier,
-                    route = ScreenNav.Selection.route,
+                    route = ScreenNav.Home.route,
                     enabled = isNameValid,
                     onNextClick = {
                         playerVM.updateUserName(name)

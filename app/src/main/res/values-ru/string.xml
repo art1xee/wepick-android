@@ -132,7 +132,6 @@
     <string name="profile_edit_email_taken">Этот email уже привязан к другому аккаунту!</string>
 
     <!-- SELECTION -->
-    <string name="selection_title">Привет, %1$s! Выберите, что хотите посмотреть.</string>
     <string name="selection_movie">Фильмы</string>
     <string name="selection_series">Сериалы</string>
     <string name="selection_anime">Аниме</string>

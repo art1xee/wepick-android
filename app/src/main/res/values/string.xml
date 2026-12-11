@@ -133,7 +133,6 @@
     <string name="profile_edit_email_taken">Цей емейл вже має інший акаунт!</string>
 
     <!-- SELECTION -->
-    <string name="selection_title">Привіт, %1$s! Оберіть, що хочете подивитися.</string>
     <string name="selection_movie">Фільми</string>
     <string name="selection_series">Серіали</string>
     <string name="selection_anime">Аніме</string>

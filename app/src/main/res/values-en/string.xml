@@ -132,7 +132,6 @@
     <string name="profile_edit_email_taken">This email is already associated with another account!</string>
 
     <!-- SELECTION -->
-    <string name="selection_title">Hello %1$s! Choose content which you want to watch.</string>
     <string name="selection_movie">Movies</string>
     <string name="selection_series">Series</string>
     <string name="selection_anime">Anime</string>
