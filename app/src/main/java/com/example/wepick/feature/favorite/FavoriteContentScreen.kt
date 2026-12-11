@@ -171,25 +171,28 @@ fun FavoriteScreen(
                 if (visible.isEmpty()) {
                     // Тайтлы есть, но поиск или фильтр ничего не оставил
                     item(key = "nothing") {
-                        Text(
-                            text = stringResource(R.string.favorite_nothing_found),
-                            color = LavenderText,
-                            fontSize = 16.sp,
-                            textAlign = TextAlign.Center,
+                        // Текст, под ним разбитая лупа, всё по центру
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(24.dp)
-                        )
-                        Icon(
-                            painter = painterResource(R.drawable.ic_favorite_empty),
-                            contentDescription = null, // текст рядом всё объясняет
-                            tint = LavenderText,
-                            modifier = Modifier
-                                .size(96.dp)
-                                //TODO Make center
-                        )
+                        ) {
+                            Text(
+                                text = stringResource(R.string.favorite_nothing_found),
+                                color = LavenderText,
+                                fontSize = 16.sp,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(Modifier.height(16.dp))
+                            Icon(
+                                painter = painterResource(R.drawable.ic_search_empty),
+                                contentDescription = null, // текст рядом всё объясняет
+                                tint = LavenderText,
+                                modifier = Modifier.size(96.dp)
+                            )
+                        }
                     }
-
                 } else {
                     // Ключ из типа и id: у фильма и сериала id может совпасть
                     items(visible, key = { "${it.mediaType}-${it.id}" }) { item ->
@@ -541,13 +544,13 @@ private fun FavoriteItemCard(
                     }
                 }
             }
-            // Сердечко удаляет тайтл из избранного
+            // Заполненное сердечко (тайтл в избранном), тап удаляет его
             IconButton(
                 onClick = onToggle,
                 modifier = Modifier.size(48.dp)
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_genre_romance),
+                    painter = painterResource(R.drawable.ic_heart_filled),
                     contentDescription = stringResource(R.string.favorite_remove),
                     tint = AccentRed
                 )
