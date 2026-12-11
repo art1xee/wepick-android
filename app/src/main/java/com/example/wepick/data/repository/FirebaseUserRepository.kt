@@ -2,6 +2,7 @@ package com.example.wepick.data.repository
 
 import android.net.Uri
 import androidx.core.net.toUri
+import com.example.wepick.data.model.ContentItem
 import com.example.wepick.data.model.Friend
 import com.example.wepick.data.model.FriendRequest
 import com.example.wepick.data.model.UserProfile
@@ -226,9 +227,12 @@ class FirebaseUserRepository(
             fromPhotoUrl = profile.photoUrl
         )
 
-        val myFriendRef = db.collection("users").document(uid).collection("friends").document(fromUid)
-        val theirFriendRef = db.collection("users").document(fromUid).collection("friends").document(uid)
-        val requestRef = db.collection("users").document(uid).collection("friendRequests").document(fromUid)
+        val myFriendRef =
+            db.collection("users").document(uid).collection("friends").document(fromUid)
+        val theirFriendRef =
+            db.collection("users").document(fromUid).collection("friends").document(uid)
+        val requestRef =
+            db.collection("users").document(uid).collection("friendRequests").document(fromUid)
 
         batch.set(myFriendRef, userRequest)
         batch.set(theirFriendRef, friendRequest)
@@ -261,6 +265,32 @@ class FirebaseUserRepository(
             snapshot.toObject(UserProfile::class.java)
         } else {
             null
+        }
+    }
+
+    // Добавляет тайтл в избранное: документ users/{uid}/favorites/movie-550
+    override suspend fun addFavorite(item: ContentItem): Result<Unit> = runCatching {
+        val uid = currentUserId ?: throw IllegalStateException("User not logged in!")
+        db.collection("users").document(uid).collection("favorites").document(item.favoriteDocId())
+            .set(item.toFavoriteMap()).await()
+    }
+
+    // Удаляет тайтл из избранного по тому же имени документа
+    override suspend fun removeFavorite(item: ContentItem): Result<Unit> = runCatching {
+        val uid = currentUserId ?: throw IllegalStateException("User not logged in!")
+        db.collection("users").document(uid).collection("favorites").document(item.favoriteDocId())
+            .delete().await()
+    }
+
+    // Загружает всё избранное, старые тайтлы первыми
+    override suspend fun getFavorites(): Result<List<ContentItem>> = runCatching {
+        val uid = currentUserId ?: return@runCatching emptyList()
+        val snapshot =
+            db.collection("users").document(uid).collection("favorites").orderBy("addedAt").get()
+                .await()
+
+        snapshot.documents.mapNotNull {
+            it.toContentItem()
         }
     }
 

@@ -1,16 +1,64 @@
 package com.example.wepick.feature.favorite
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.wepick.data.model.ContentItem
+import com.example.wepick.data.repository.FirebaseUserRepository
+import com.example.wepick.domain.repository.UserRepository
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 // Общая ViewModel избранного для экранов Match (сердечко) и Favorite (список)
-class FavoriteViewModel : ViewModel() {
+class FavoriteViewModel(
+    private val userRepository: UserRepository = FirebaseUserRepository()
+) : ViewModel() {
     private val _uiState = MutableStateFlow(FavoritesUiState())
     val uiState: StateFlow<FavoritesUiState> = _uiState.asStateFlow()
+
+    // Текущая загрузка избранного: храним, чтобы отменить устаревшую
+    private var loadJob: Job? = null
+
+    // Следим за входом и выходом из аккаунта
+    init {
+        viewModelScope.launch {
+            userRepository.authStateFlow.collect { isAuth ->
+                if (isAuth) {
+                    // вошёл: загружаем избранное из Firestore
+                    loadFavorites()
+                } else {
+                    // вышел: загрузка прошлого аккаунта больше не нужна
+                    loadJob?.cancel()
+                    // вышел: чистим список, поиск и фильтры, чтобы другой аккаунт не увидел чужое
+                    _uiState.update {
+                        FavoritesUiState()
+                    }
+                }
+
+            }
+        }
+    }
+
+    // Загружает избранное из Firestore и кладёт в state
+    private fun loadFavorites() {
+        // прошлая загрузка (например, другого аккаунта) больше не нужна
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            userRepository.getFavorites()
+                .onSuccess { list ->
+                    _uiState.update {
+                        it.copy(items = list)
+                    }
+                }
+                .onFailure { e ->
+                    Log.e("FavoriteViewModel", "Cannot load favorite list", e)
+                }
+        }
+    }
 
     // Сердечко: тайтл уже в избранном - убираем, нет - добавляем.
     // Старый список не меняем, а собираем новый: StateFlow замечает только новый объект
@@ -29,6 +77,18 @@ class FavoriteViewModel : ViewModel() {
             // Удалили раскрытую карточку: закрываем её, иначе при повторном добавлении она откроется сама
             val newExpanded = if (removing && state.isExpanded(item)) null else state.expanded
             state.copy(items = newItems, expanded = newExpanded)
+        }
+        // экран уже обновился, теперь сохраняем то же самое в Firestore
+        val nowFavorite = _uiState.value.isFavorite(item)
+        viewModelScope.launch {
+            val result = if (nowFavorite) {
+                userRepository.addFavorite(item)
+            } else {
+                userRepository.removeFavorite(item)
+            }
+            result.onFailure { e ->
+                Log.e("FavoriteViewModel", "Cannot save favorite list", e)
+            }
         }
     }
 
