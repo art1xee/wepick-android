@@ -1,4 +1,4 @@
-package com.example.wepick.screens.profile_screens
+package com.example.wepick.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -92,17 +90,22 @@ fun FavoriteScreen(
                     .padding(24.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = stringResource(R.string.favorite_empty),
-                    color = LavenderText,
-                    fontSize = 16.sp,
-                    textAlign = TextAlign.Center
-                )
-                Icon(
-                    painter = painterResource(R.drawable),
-                    contentDescription = "Empty favorite list icon",
-                    modifier = Modifier.size(44.dp)
-                )
+                // Иконка над текстом, по центру, отступ 16dp
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_favorite_empty),
+                        contentDescription = null, // текст рядом всё объясняет
+                        tint = LavenderText,
+                        modifier = Modifier.size(96.dp)
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        text = stringResource(R.string.favorite_empty),
+                        color = LavenderText,
+                        fontSize = 16.sp,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -165,7 +168,7 @@ private fun FavoriteItemCard(
                 modifier = Modifier.size(48.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Favorite,
+                    painter = painterResource(R.drawable.ic_genre_romance),
                     contentDescription = stringResource(R.string.favorite_remove),
                     tint = AccentRed
                 )

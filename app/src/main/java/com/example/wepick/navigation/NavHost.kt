@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.wepick.screens.AuthTransitionScreen
 import com.example.wepick.screens.CharacterPickerScreen
+import com.example.wepick.screens.FavoriteRoute
 import com.example.wepick.screens.FriendNameScreen
 import com.example.wepick.screens.GenresScreen
 import com.example.wepick.screens.HomeRoute
@@ -20,7 +21,6 @@ import com.example.wepick.screens.auth.login.LoginScreen
 import com.example.wepick.screens.auth.profile_setup.ProfileSetup
 import com.example.wepick.screens.auth.signup.SignUpScreen
 import com.example.wepick.screens.profile_screens.DeleteAccountScreen
-import com.example.wepick.screens.profile_screens.FavoriteRoute
 import com.example.wepick.screens.profile_screens.HelpScreen
 import com.example.wepick.screens.profile_screens.PersonalDataScreen
 import com.example.wepick.screens.profile_screens.ProfileSettingScreen
