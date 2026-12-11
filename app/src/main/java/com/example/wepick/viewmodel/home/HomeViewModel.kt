@@ -23,10 +23,10 @@ class HomeViewModel(
 
     init {
         viewModelScope.launch {
+            loadCharacterOfDay()
             userRepository.authStateFlow.collect { isAuth ->
                 if (isAuth) {
                     loadUserInfo()
-                    loadCharacterOfDay()
                 } else {
                     _uiState.update {
                         it.copy(

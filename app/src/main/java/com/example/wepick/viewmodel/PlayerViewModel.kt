@@ -9,12 +9,11 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.wepick.data.local.Character
-import com.example.wepick.data.local.GenresData
 import com.example.wepick.data.model.ContentType
 import com.example.wepick.data.repository.FirebaseUserRepository
+import com.example.wepick.domain.pickGenres
 import com.example.wepick.domain.repository.UserRepository
 import com.example.wepick.util.GenreStep
-import com.example.wepick.util.Language
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -186,15 +185,6 @@ class PlayerViewModel(
         _selectedDislikesFriend.clear()
         _selectedDislikesFriend.addAll(dislikes)
         selectedDecadeFriend = decade
-    }
-
-    private fun pickGenres(names: List<String>, type: ContentType): List<Int> {
-        val enGenres = GenresData.GENRES[Language.EN]!!
-        return names.map { name ->
-            enGenres.indexOf(name)
-        }.filter { index ->
-            index != -1 && GenresData.isGenreSupported(index, type)
-        }.take(3)
     }
 
     // Reset

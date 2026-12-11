@@ -49,6 +49,7 @@ import com.example.wepick.data.local.Character
 import com.example.wepick.data.local.GenresData
 import com.example.wepick.data.local.characterList
 import com.example.wepick.data.model.ContentType
+import com.example.wepick.domain.pickGenres
 import com.example.wepick.navigation.ScreenNav
 import com.example.wepick.ui.components.ContentTypeTile
 import com.example.wepick.ui.components.DarkRetroButton
@@ -254,7 +255,8 @@ fun HomeScreen(
             CharacterOfDayCard(
                 character = character,
                 enabled = hasType,
-                onClick = onCharacterOfDayClick
+                onClick = onCharacterOfDayClick,
+                selectedType = state.selectedType
             )
         }
         Spacer(Modifier.height(16.dp))
@@ -267,6 +269,7 @@ private fun CharacterOfDayCard(
     character: Character,
     enabled: Boolean,
     onClick: () -> Unit,
+    selectedType: ContentType?
 ) {
     val cardShape = RoundedCornerShape(22.dp)
     val imageShape = RoundedCornerShape(12.dp)
@@ -276,7 +279,16 @@ private fun CharacterOfDayCard(
         Language.RU -> Language.RU
         else -> Language.EN
     }
-    val likes = localizedGenres(character.likes.take(3), lang).joinToString(", ")
+
+    val genresNames = GenresData.GENRES[lang].orEmpty()
+
+    val likes = if (selectedType == null) {
+        localizedGenres(character.likes.take(3), lang)
+    } else {
+        pickGenres(character.likes, selectedType).map { index ->
+            genresNames[index]
+        }
+    }.joinToString(", ")
 
     Row(
         modifier = Modifier
