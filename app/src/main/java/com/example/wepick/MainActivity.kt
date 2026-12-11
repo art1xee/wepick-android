@@ -14,18 +14,18 @@ import androidx.compose.runtime.Composable
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.example.wepick.feature.auth.AuthViewModel
+import com.example.wepick.feature.auth.profilesetup.ProfileSetupViewModel
+import com.example.wepick.feature.favorite.FavoriteViewModel
+import com.example.wepick.feature.pick.ContentViewModel
+import com.example.wepick.feature.pick.MainViewModel
+import com.example.wepick.feature.pick.PlayerViewModel
+import com.example.wepick.feature.profile.ProfileSettingViewModel
+import com.example.wepick.navigation.MainScaffold
 import com.example.wepick.navigation.NavGraph
-import com.example.wepick.screens.MainScaffold
 import com.example.wepick.ui.theme.WePickTheme
 import com.example.wepick.util.LocalHelper
 import com.example.wepick.util.LocaleSettings
-import com.example.wepick.viewmodel.AuthViewModel
-import com.example.wepick.viewmodel.ContentViewModel
-import com.example.wepick.viewmodel.MainViewModel
-import com.example.wepick.viewmodel.PlayerViewModel
-import com.example.wepick.viewmodel.favorite.FavoriteViewModel
-import com.example.wepick.viewmodel.profile_view_model.ProfileSettingViewModel
-import com.example.wepick.viewmodel.profile_view_model.ProfileSetupViewModel
 
 class MainActivity : ComponentActivity() {
     val launcher =

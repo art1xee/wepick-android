@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.wepick.R
 import com.example.wepick.data.model.ContentType
+import com.example.wepick.feature.auth.AuthViewModel
+import com.example.wepick.feature.auth.profilesetup.ProfileSetupViewModel
 import com.example.wepick.ui.theme.AccentRed
 import com.example.wepick.ui.theme.Black
 import com.example.wepick.ui.theme.CardYellow
@@ -43,8 +45,6 @@ import com.example.wepick.ui.theme.Muted
 import com.example.wepick.ui.theme.Nunito
 import com.example.wepick.ui.theme.PressStart2P
 import com.example.wepick.ui.theme.White
-import com.example.wepick.viewmodel.AuthViewModel
-import com.example.wepick.viewmodel.profile_view_model.ProfileSetupViewModel
 
 
 // the parent button

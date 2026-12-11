@@ -2,10 +2,10 @@ package com.example.wepick.data.repository
 
 import android.net.Uri
 import androidx.core.net.toUri
+import com.example.wepick.data.model.Friend
+import com.example.wepick.data.model.FriendRequest
+import com.example.wepick.data.model.UserProfile
 import com.example.wepick.domain.repository.UserRepository
-import com.example.wepick.screens.auth.profile_setup.UserProfile
-import com.example.wepick.screens.friend.Friend
-import com.example.wepick.screens.friend.FriendRequest
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.UserProfileChangeRequest
