@@ -72,3 +72,8 @@ val DecadeColor = Color(0x334444FF)
 val LavenderText = Color(0xFFB9A3D6)
 val SoftLavender = Color(0xFFE6DAF5)
 val LikeTeal = Color(0xFF5FD3CC)
+
+// Профиль: плитка иконки и разделитель строк, выключенный переключатель, "Выйти" и "Удалить"
+val RowTileBg = Color(0xFF3E1F5E)
+val SwitchOffTrack = Color(0xFF4A2F6B)
+val SoftRed = Color(0xFFFF8A99)

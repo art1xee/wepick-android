@@ -18,11 +18,11 @@ object PartnerType {
 object Language {
     const val UK = "uk"
     const val EN = "en"
-    const val RU = "ru"
     const val UA = "ua"
-    // const val PL = "pl"
-    // const val DE = "de"
-    // const val ES = "es"
+    const val RU = "ru"
+    const val PL = "pl"
+    const val DE = "de"
+    const val ES = "es"
 }
 
 object Paging {

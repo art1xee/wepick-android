@@ -89,12 +89,9 @@
 
     <!--PROFILE SETTINGS -->
     <string name="profile_setting_label">Профіль</string>
-    <string name="profile_setting_personal_data_title">Про користувача</string>
+    <string name="profile_setting_personal_data_title">Особисті дані</string>
     <string name="profile_setting_personal_data_subtitle">Ім\'я, фото, про себе</string>
-    <string name="profile_setting_title">Налаштування застосунку</string>
-    <string name="profile_setting_subtitle">Налаштуйте ваш застосунок</string>
     <string name="profile_setting_help_title">Допомога</string>
-    <string name="profile_setting_help_subtitle">FAQ, контакти, фідбек</string>
     <string name="profile_setting_change_password_title">Змінити пароль</string>
     <string name="profile_setting_change_password_subtitle">Змінить пароль вашого аккаунту</string>
     <string name="profile_setting_security_title">Безпека</string>
@@ -110,6 +107,11 @@
     <string name="profile_setting_sign_out_alert">Ви впевнені, що хочете вийти з акаунту?</string>
     <string name="profile_setting_sign_out_confirm">Вийти</string>
     <string name="profile_setting_cancel">Відмінити</string>
+    <string name="profile_group_account">АКАУНТ</string>
+    <string name="profile_group_app">ЗАСТОСУНОК</string>
+    <string name="profile_group_support">ПІДТРИМКА</string>
+    <string name="profile_edit_description">Змінити профіль</string>
+    <string name="profile_sign_out_button">Вийти</string>
 
     <!--PROFILE EDIT SCREEN -->
     <string name="profile_edit_label">Редагування профілю</string>
@@ -224,8 +226,6 @@
     <string name="settings_push">Push-сповіщення</string>
     <string name="settings_email">Email-сповіщення</string>
     <string name="language_screen_label">Мова</string>
-    <string name="privacy_screen_label">Приватність</string>
-    <string name="notification_screen_label">Сповіщення</string>
 
     <!-- HELP SCREEN -->
     <string name="help_center_label">Допомога</string>

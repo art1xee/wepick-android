@@ -116,6 +116,19 @@ class ProfileSettingViewModel(
         }
     }
 
+    // Экран уже ушёл на Login: гасим одноразовое событие,
+    // чтобы переход не сработал второй раз (ViewModel общий и живёт после выхода)
+    fun onNavigationHandled() {
+        _uiState.update {
+            it.copy(
+                isSignedOut = false,
+                isDeletedAccount = false,
+                // Профиль прошлого аккаунта не показываем следующему, пока грузится его собственный
+                userProfile = null
+            )
+        }
+    }
+
     fun onPrivacyChanged(value: Boolean) {
         viewModelScope.launch {
             _uiState.update {

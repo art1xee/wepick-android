@@ -88,12 +88,9 @@
 
     <!--PROFILE SETTINGS -->
     <string name="profile_setting_label">Профиль</string>
-    <string name="profile_setting_personal_data_title">О пользователе</string>
+    <string name="profile_setting_personal_data_title">Личные данные</string>
     <string name="profile_setting_personal_data_subtitle">Имя, фото, о себе</string>
-    <string name="profile_setting_title">Настройки приложения</string>
-    <string name="profile_setting_subtitle">Настройте ваше приложение</string>
     <string name="profile_setting_help_title">Помощь</string>
-    <string name="profile_setting_help_subtitle">FAQ, контакты, отзывы</string>
     <string name="profile_setting_change_password_title">Изменить пароль</string>
     <string name="profile_setting_change_password_subtitle">Измените пароль вашего аккаунта</string>
     <string name="profile_setting_security_title">Безопасность</string>
@@ -109,6 +106,11 @@
     <string name="profile_setting_sign_out_alert">Вы уверены, что хотите выйти из аккаунта?</string>
     <string name="profile_setting_sign_out_confirm">Выйти</string>
     <string name="profile_setting_cancel">Отмена</string>
+    <string name="profile_group_account">АККАУНТ</string>
+    <string name="profile_group_app">ПРИЛОЖЕНИЕ</string>
+    <string name="profile_group_support">ПОДДЕРЖКА</string>
+    <string name="profile_edit_description">Изменить профиль</string>
+    <string name="profile_sign_out_button">Выйти</string>
 
     <!-- PROFILE EDIT SCREEN -->
     <string name="profile_edit_label">Изменение профиля</string>
@@ -223,8 +225,6 @@
     <string name="settings_push">Push-уведомления</string>
     <string name="settings_email">Email-уведомления</string>
     <string name="language_screen_label">Язык</string>
-    <string name="privacy_screen_label">Приватность</string>
-    <string name="notification_screen_label">Уведомления</string>
 
     <!-- HELP SCREEN -->
     <string name="help_center_label">Помощь</string>

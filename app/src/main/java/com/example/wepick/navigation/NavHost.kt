@@ -28,14 +28,11 @@ import com.example.wepick.feature.pick.SummaryScreen
 import com.example.wepick.feature.profile.DeleteAccountScreen
 import com.example.wepick.feature.profile.HelpScreen
 import com.example.wepick.feature.profile.PersonalDataScreen
-import com.example.wepick.feature.profile.ProfileSettingScreen
+import com.example.wepick.feature.profile.ProfileRoute
 import com.example.wepick.feature.profile.ProfileSettingViewModel
 import com.example.wepick.feature.profile.SecurityScreen
 import com.example.wepick.feature.profile.edit.ProfileEditScreen
-import com.example.wepick.feature.profile.settings.AppSettingScreen
 import com.example.wepick.feature.profile.settings.LanguageScreen
-import com.example.wepick.feature.profile.settings.NotificationScreen
-import com.example.wepick.feature.profile.settings.PrivacyScreen
 
 
 @Composable
@@ -71,24 +68,6 @@ fun NavGraph(
                 viewModel,
             )
         }
-        composable(ScreenNav.Notification.route) {
-            NotificationScreen(
-                navController,
-                profileSettingViewModel
-            )
-        }
-        composable(ScreenNav.Privacy.route) {
-            PrivacyScreen(
-                navController,
-                profileSettingViewModel
-            )
-        }
-        composable(ScreenNav.AppSetting.route) {
-            AppSettingScreen(
-                navController,
-                modifier = Modifier,
-            )
-        }
         composable(ScreenNav.Help.route) {
             HelpScreen(
                 navController,
@@ -120,7 +99,7 @@ fun NavGraph(
             HomeRoute(navController, viewModel, playerVM)
         }
         composable(ScreenNav.ProfileSettingScreen.route) {
-            ProfileSettingScreen(
+            ProfileRoute(
                 navController,
                 profileSettingViewModel,
             )

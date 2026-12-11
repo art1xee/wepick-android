@@ -90,10 +90,7 @@
     <string name="profile_setting_label">Profile</string>
     <string name="profile_setting_personal_data_title">Personal Data</string>
     <string name="profile_setting_personal_data_subtitle">Name, photo, bio</string>
-    <string name="profile_setting_title">App Settings</string>
-    <string name="profile_setting_subtitle">Configure your app</string>
     <string name="profile_setting_help_title">Help</string>
-    <string name="profile_setting_help_subtitle">FAQ, contacts, feedback</string>
     <string name="profile_setting_change_password_title">Change Password</string>
     <string name="profile_setting_change_password_subtitle">Change the password of your account</string>
     <string name="profile_setting_security_title">Security</string>
@@ -109,6 +106,11 @@
     <string name="profile_setting_sign_out_alert">Are you sure you want to sign out?</string>
     <string name="profile_setting_sign_out_confirm">Sign Out</string>
     <string name="profile_setting_cancel">Cancel</string>
+    <string name="profile_group_account">ACCOUNT</string>
+    <string name="profile_group_app">APP</string>
+    <string name="profile_group_support">SUPPORT</string>
+    <string name="profile_edit_description">Edit profile</string>
+    <string name="profile_sign_out_button">Sign out</string>
 
     <!-- PROFILE EDIT SCREEN -->
     <string name="profile_edit_label">Edit Profile</string>
@@ -221,8 +223,6 @@
     <string name="settings_push">Push notifications</string>
     <string name="settings_email">Email notifications</string>
     <string name="language_screen_label">Language</string>
-    <string name="privacy_screen_label">Privacy</string>
-    <string name="notification_screen_label">Notifications</string>
 
     <!-- HELP SCREEN -->
     <string name="help_center_label">Help Center</string>
