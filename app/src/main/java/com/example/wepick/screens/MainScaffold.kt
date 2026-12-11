@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PersonOutline
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Icon
@@ -23,9 +25,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.example.wepick.R
 import com.example.wepick.navigation.ScreenNav
 import com.example.wepick.ui.theme.CardYellow
 import com.example.wepick.ui.theme.CardYellowSoft
@@ -71,6 +75,19 @@ fun MainScaffold(
                             if (currentRoute == ScreenNav.Home.route) Icons.Filled.Home else Icons.Outlined.Home,
                         contentDescription = null,
                         tint = if (currentRoute == ScreenNav.Home.route) CardYellow else CardYellowSoft,
+                    )
+
+                    // Favorite bottom bar
+                    IconsBottomBar(
+                        navController = navController,
+                        isInclusive = false,
+                        navRoute = ScreenNav.Favorite,
+                        backRoute = ScreenNav.Home,
+                        modifier = Modifier.weight(1f),
+                        imageVector =
+                            if (currentRoute == ScreenNav.Favorite.route) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                        contentDescription = stringResource(R.string.favorite_title),
+                        tint = if (currentRoute == ScreenNav.Favorite.route) CardYellow else CardYellowSoft,
                     )
 
                     // Profile bottom bar

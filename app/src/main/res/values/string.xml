@@ -248,4 +248,8 @@
     <string name="home_open_profile">Відкрити профіль</string>
     <string name="home_character_of_day">ПЕРСОНАЖ ДНЯ</string>
     <string name="home_watch_with">Дивитися з %1$s</string>
+    <string name="favorite_title">Обране</string>
+    <string name="favorite_add">Додати в обране</string>
+    <string name="favorite_remove">Прибрати з обраного</string>
+    <string name="favorite_empty">Тут поки порожньо. Познач тайтл серцем на екрані підбору</string>
 </resources>

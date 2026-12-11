@@ -12,21 +12,17 @@ class FavoriteViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(FavoritesUiState())
     val uiState: StateFlow<FavoritesUiState> = _uiState.asStateFlow()
 
-    // Есть ли фильм с таким id в избранном
-    fun isFavorite(id: Int): Boolean {
-        return _uiState.value.items.any { it.id == id }
-    }
-
-    // Сердечко: фильм уже в избранном - убираем, нет - добавляем.
+    // Сердечко: тайтл уже в избранном - убираем, нет - добавляем.
     // Старый список не меняем, а собираем новый: StateFlow замечает только новый объект
     fun toggleFavorite(item: ContentItem) {
-        val currentItems = _uiState.value.items
-        val newItems = if (isFavorite(item.id)) {
-            // оставляем все фильмы, кроме этого
-            currentItems.filter { it.id != item.id }
+        // Берём текущее состояние из _uiState, а не создаём новое пустое через FavoritesUiState()
+        val state = _uiState.value
+        val newItems = if (state.isFavorite(item)) {
+            // оставляем все тайтлы, кроме этого: другой id ИЛИ другой тип
+            state.items.filter { it.id != item.id || it.mediaType != item.mediaType }
         } else {
-            // старый список + этот фильм
-            currentItems + item
+            // старый список + этот тайтл
+            state.items + item
         }
 
         _uiState.update { it.copy(items = newItems) }

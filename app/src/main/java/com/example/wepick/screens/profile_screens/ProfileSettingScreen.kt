@@ -124,18 +124,6 @@ fun ProfileSettingScreen(
                 )
                 Spacer(Modifier.height(4.dp))
 
-                //TODO: move this block "FAVORITE" in navigation bar or another place of the app
-//                // Profile Box button with: Favorite content
-//                ProfileBoxButton(
-//                    navController = navController,
-//                    route = ScreenNav.Favorite.route,
-//                    contentDescription = "Favorite content",
-//                    icon = Icons.Default.Favorite,
-//                    text = "Favorite content"
-//                )
-
-//                Spacer(Modifier.height(4.dp))
-
                 // Profile box button with: FAQ, feedback, contacts
                 ProfileBoxButton(
                     onClick = { navController.navigate(ScreenNav.Help.route) },

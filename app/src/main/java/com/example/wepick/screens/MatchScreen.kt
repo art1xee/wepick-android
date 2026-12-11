@@ -19,7 +19,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.wepick.viewmodel.favorite.FavoriteViewModel
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -61,7 +69,9 @@ fun MatchScreen(
     modifier: Modifier = Modifier,
     playerVM: PlayerViewModel,
     contentVM: ContentViewModel,
+    favoriteVM: FavoriteViewModel,
 ) {
+    val favoriteState by favoriteVM.uiState.collectAsStateWithLifecycle()
     val matchedItems by contentVM.items
     var currentIndex by remember { mutableIntStateOf(0) }
     val endMessage = stringResource(R.string.result_end)
@@ -132,7 +142,21 @@ fun MatchScreen(
                         )
                     }
 
-                    Spacer(Modifier.height(16.dp))
+                    // Сердечко: проверяем через state, чтобы иконка перерисовалась после нажатия
+                    val isFav = favoriteState.isFavorite(currentItem)
+                    val favLabel = stringResource(
+                        if (isFav) R.string.favorite_remove else R.string.favorite_add
+                    )
+                    IconButton(
+                        onClick = { favoriteVM.toggleFavorite(currentItem) },
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (isFav) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                            contentDescription = favLabel,
+                            tint = AccentRed
+                        )
+                    }
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),

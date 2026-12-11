@@ -247,4 +247,8 @@
     <string name="home_open_profile">Open profile</string>
     <string name="home_character_of_day">CHARACTER OF THE DAY</string>
     <string name="home_watch_with">Watch with %1$s</string>
+    <string name="favorite_title">Favorites</string>
+    <string name="favorite_add">Add to favorites</string>
+    <string name="favorite_remove">Remove from favorites</string>
+    <string name="favorite_empty">Nothing here yet. Tap the heart on a title on the match screen</string>
 </resources>

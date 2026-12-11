@@ -247,4 +247,8 @@
     <string name="home_open_profile">Открыть профиль</string>
     <string name="home_character_of_day">ПЕРСОНАЖ ДНЯ</string>
     <string name="home_watch_with">Смотреть с %1$s</string>
+    <string name="favorite_title">Избранное</string>
+    <string name="favorite_add">Добавить в избранное</string>
+    <string name="favorite_remove">Убрать из избранного</string>
+    <string name="favorite_empty">Здесь пока пусто. Отметь тайтл сердечком на экране подбора</string>
 </resources>

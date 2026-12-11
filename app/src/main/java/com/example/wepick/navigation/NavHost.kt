@@ -20,7 +20,7 @@ import com.example.wepick.screens.auth.login.LoginScreen
 import com.example.wepick.screens.auth.profile_setup.ProfileSetup
 import com.example.wepick.screens.auth.signup.SignUpScreen
 import com.example.wepick.screens.profile_screens.DeleteAccountScreen
-import com.example.wepick.screens.profile_screens.FavoriteContentScreen
+import com.example.wepick.screens.profile_screens.FavoriteRoute
 import com.example.wepick.screens.profile_screens.HelpScreen
 import com.example.wepick.screens.profile_screens.PersonalDataScreen
 import com.example.wepick.screens.profile_screens.ProfileSettingScreen
@@ -34,6 +34,7 @@ import com.example.wepick.viewmodel.AuthViewModel
 import com.example.wepick.viewmodel.ContentViewModel
 import com.example.wepick.viewmodel.MainViewModel
 import com.example.wepick.viewmodel.PlayerViewModel
+import com.example.wepick.viewmodel.favorite.FavoriteViewModel
 import com.example.wepick.viewmodel.profile_view_model.ProfileSettingViewModel
 import com.example.wepick.viewmodel.profile_view_model.ProfileSetupViewModel
 
@@ -44,6 +45,7 @@ fun NavGraph(
     viewModel: MainViewModel,
     playerVM: PlayerViewModel,
     contentVM: ContentViewModel,
+    favoriteVM: FavoriteViewModel,
     authViewModel: AuthViewModel,
     profileViewModel: ProfileSetupViewModel,
     profileSettingViewModel: ProfileSettingViewModel,
@@ -110,7 +112,7 @@ fun NavGraph(
             )
         }
         composable(ScreenNav.Favorite.route) {
-            FavoriteContentScreen(navController, viewModel, modifier = Modifier, playerVM)
+            FavoriteRoute(favoriteVM, modifier = Modifier)
         }
         composable(ScreenNav.ProfileSetup.route) {
             ProfileSetup(navController, profileViewModel, modifier = Modifier)
@@ -163,7 +165,7 @@ fun NavGraph(
             SummaryScreen(navController, viewModel, modifier = Modifier, playerVM, contentVM)
         }
         composable(ScreenNav.Match.route) {
-            MatchScreen(navController, viewModel, modifier = Modifier, playerVM, contentVM)
+            MatchScreen(navController, viewModel, modifier = Modifier, playerVM, contentVM, favoriteVM)
         }
     }
     authViewModel.transitionState?.let { state ->
