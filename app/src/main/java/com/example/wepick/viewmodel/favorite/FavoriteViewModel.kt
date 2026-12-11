@@ -24,7 +24,21 @@ class FavoriteViewModel : ViewModel() {
             // старый список + этот тайтл
             state.items + item
         }
-
         _uiState.update { it.copy(items = newItems) }
+    }
+
+    // Поиск: экран передаёт текст из поля при каждом изменении
+    fun onQueryChange(query: String) {
+        _uiState.update { it.copy(query = query) }
+    }
+
+    // Фильтр по типу: "movie" / "tv" / "anime", null = показать все
+    fun onTypeFilterChange(type: String?) {
+        _uiState.update { it.copy(typeFilter = type) }
+    }
+
+    // Выбранная сортировка списка
+    fun onSortChange(sort: FavoriteSort) {
+        _uiState.update { it.copy(sort = sort) }
     }
 }

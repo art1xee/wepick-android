@@ -251,4 +251,18 @@
     <string name="favorite_add">Add to favorites</string>
     <string name="favorite_remove">Remove from favorites</string>
     <string name="favorite_empty">Nothing here yet. Tap the heart on a title on the match screen</string>
+    <string name="favorite_nothing_found">Nothing found</string>
+    <string name="favorite_search_hint">Search by title</string>
+    <string name="favorite_search_clear">Clear search</string>
+    <string name="favorite_filter_all">All</string>
+    <string name="favorite_filter_movie">Movies</string>
+    <string name="favorite_filter_tv">Series</string>
+    <string name="favorite_filter_anime">Anime</string>
+    <string name="favorite_sort_label">Sort: %1$s</string>
+    <string name="favorite_sort_added_new">Recently added first</string>
+    <string name="favorite_sort_name">By title</string>
+    <string name="favorite_sort_year_new">Newest year first</string>
+    <string name="favorite_sort_year_old">Oldest year first</string>
+    <string name="favorite_sort_rating_high">Highest rating first</string>
+    <string name="favorite_sort_rating_low">Lowest rating first</string>
 </resources>

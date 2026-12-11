@@ -252,4 +252,18 @@
     <string name="favorite_add">Додати в обране</string>
     <string name="favorite_remove">Прибрати з обраного</string>
     <string name="favorite_empty">Тут поки порожньо. Познач тайтл серцем на екрані підбору</string>
+    <string name="favorite_nothing_found">Нічого не знайдено</string>
+    <string name="favorite_search_hint">Пошук за назвою</string>
+    <string name="favorite_search_clear">Очистити пошук</string>
+    <string name="favorite_filter_all">Усі</string>
+    <string name="favorite_filter_movie">Фільми</string>
+    <string name="favorite_filter_tv">Серіали</string>
+    <string name="favorite_filter_anime">Аніме</string>
+    <string name="favorite_sort_label">Сортування: %1$s</string>
+    <string name="favorite_sort_added_new">Спочатку нові в обраному</string>
+    <string name="favorite_sort_name">За назвою</string>
+    <string name="favorite_sort_year_new">Спочатку нові за роком</string>
+    <string name="favorite_sort_year_old">Спочатку старі за роком</string>
+    <string name="favorite_sort_rating_high">Спочатку високий рейтинг</string>
+    <string name="favorite_sort_rating_low">Спочатку низький рейтинг</string>
 </resources>
