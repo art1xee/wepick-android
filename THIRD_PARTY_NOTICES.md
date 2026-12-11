@@ -28,7 +28,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-Иконки `ic_check` и `ic_play` нарисованы вручную в пиксельном стиле pixelarticons (24x24, сетка 2px), сторонний код не используется. ## Иконки типов контента (SVG Repo, svgrepo.com)
+Иконки `ic_check`, `ic_play`, `ic_close`, `ic_share` и `ic_heart_filled` нарисованы вручную в пиксельном стиле pixelarticons (24x24, сетка 2px), сторонний код не используется.
+
+## Иконки типов контента (SVG Repo, svgrepo.com)
 
 Совпадение с конкретной страницей иконки ещё не подтверждено, атрибуция указана с запасом.
 

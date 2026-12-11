@@ -192,16 +192,23 @@
     <string name="back_button">Back</string>
 
     <!-- CONTENT RESULT -->
-    <string name="result_title">Find Something to Watch!</string>
-    <string name="result_content_name">_</string>
-    <string name="result_rating">Rating:</string>
-    <string name="result_next">Seen it - show another</string>
-    <string name="result_previous">Prev</string>
-    <string name="result_reload">Reload search</string>
+    <string name="match_title">PICKS</string>
+    <string name="match_close">Leave the picks and go home</string>
+    <string name="match_counter">%1$d OF %2$d</string>
+    <string name="match_counter_desc">Title %1$d of %2$d</string>
+    <string name="match_prev">Previous title</string>
+    <string name="match_next">Next title</string>
+    <string name="match_badge">%1$s: %2$s, %3$s</string>
+    <string name="match_badge_no_genres">%1$s, %2$s</string>
+    <plurals name="match_more">
+        <item quantity="one">%d MORE TITLE</item>
+        <item quantity="other">%d MORE TITLES</item>
+    </plurals>
+    <string name="share_title">Share</string>
+    <string name="share_text">Watching: %1$s\n%2$s\n\nFound with WePick!</string>
     <string name="result_restart">Start over</string>
     <string name="result_end">You have reached the end!</string>
     <string name="result_not_find">Unfortunately the content was not found. Try again!</string>
-    <string name="result_page">%1$s!</string>
 
     <!-- ABOUT -->
     <string name="about_title">About WePick!</string>
@@ -248,6 +255,10 @@
     <string name="favorite_title">Favorites</string>
     <string name="favorite_add">Add to favorites</string>
     <string name="favorite_remove">Remove from favorites</string>
+    <string name="favorite_state_on">In favorites</string>
+    <string name="favorite_state_off">Not in favorites</string>
+    <string name="match_overview_expand">Show full text</string>
+    <string name="match_overview_collapse">Collapse</string>
     <string name="favorite_empty">Nothing here yet. Tap the heart on a title on the match screen</string>
     <string name="favorite_nothing_found">Nothing found</string>
     <string name="favorite_search_hint">Search by title</string>

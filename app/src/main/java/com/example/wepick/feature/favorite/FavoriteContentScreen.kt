@@ -43,7 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -70,8 +69,9 @@ import com.example.wepick.data.model.ContentItem
 import com.example.wepick.navigation.MainScaffold
 import com.example.wepick.ui.components.PixelTitle
 import com.example.wepick.ui.components.hardShadow
+import com.example.wepick.ui.components.typeColor
+import com.example.wepick.ui.components.typeLabelRes
 import com.example.wepick.ui.theme.AccentRed
-import com.example.wepick.ui.theme.Anime
 import com.example.wepick.ui.theme.Black
 import com.example.wepick.ui.theme.CardYellow
 import com.example.wepick.ui.theme.DarkButtonPurple
@@ -79,10 +79,8 @@ import com.example.wepick.ui.theme.FieldBeige
 import com.example.wepick.ui.theme.FieldBorder
 import com.example.wepick.ui.theme.InkSoft
 import com.example.wepick.ui.theme.LavenderText
-import com.example.wepick.ui.theme.Movie
 import com.example.wepick.ui.theme.Nunito
 import com.example.wepick.ui.theme.PressStart2P
-import com.example.wepick.ui.theme.Series
 import com.example.wepick.ui.theme.SoftLavender
 import com.example.wepick.ui.theme.White
 import java.util.Locale
@@ -448,19 +446,6 @@ private fun sortShortRes(sort: FavoriteSort): Int = when (sort) {
     FavoriteSort.YEAR_OLD -> R.string.favorite_sort_short_year_old
     FavoriteSort.RATING_HIGH -> R.string.favorite_sort_short_rating_high
     FavoriteSort.RATING_LOW -> R.string.favorite_sort_short_rating_low
-}
-
-// Цвет плашки типа: те же, что у плиток на Home
-private fun typeColor(mediaType: String): Color = when (mediaType) {
-    "tv" -> Series
-    "anime" -> Anime
-    else -> Movie
-}
-
-private fun typeLabelRes(mediaType: String): Int = when (mediaType) {
-    "tv" -> R.string.favorite_filter_tv
-    "anime" -> R.string.favorite_filter_anime
-    else -> R.string.favorite_filter_movie
 }
 
 // Компактная карточка тайтла. Тап раскрывает описание, сердечко убирает из избранного

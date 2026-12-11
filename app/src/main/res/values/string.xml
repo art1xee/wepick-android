@@ -193,16 +193,25 @@
     <string name="back_button">Назад</string>
 
     <!-- CONTENT RESULT -->
-    <string name="result_title">Знайдіть, що подивитися!</string>
-    <string name="result_content_name">_</string>
-    <string name="result_rating">Рейтинг:</string>
-    <string name="result_next">Вже бачили — показати інше</string>
-    <string name="result_previous">Назад</string>
-    <string name="result_reload">Оновити пошук</string>
+    <string name="match_title">ПІДБІР</string>
+    <string name="match_close">Вийти з підбору на головну</string>
+    <string name="match_counter">%1$d З %2$d</string>
+    <string name="match_counter_desc">Тайтл %1$d з %2$d</string>
+    <string name="match_prev">Попередній тайтл</string>
+    <string name="match_next">Наступний тайтл</string>
+    <string name="match_badge">%1$s: %2$s, %3$s</string>
+    <string name="match_badge_no_genres">%1$s, %2$s</string>
+    <plurals name="match_more">
+        <item quantity="one">ЩЕ %d ТАЙТЛ</item>
+        <item quantity="few">ЩЕ %d ТАЙТЛИ</item>
+        <item quantity="many">ЩЕ %d ТАЙТЛІВ</item>
+        <item quantity="other">ЩЕ %d ТАЙТЛА</item>
+    </plurals>
+    <string name="share_title">Поділитися</string>
+    <string name="share_text">Дивимося: %1$s\n%2$s\n\nЗнайшли у WePick!</string>
     <string name="result_restart">Почати спочатку</string>
     <string name="result_end">Ви дійшли до кінця!</string>
     <string name="result_not_find">На жаль, нічого не знайдено. Спробуйте ще раз.</string>
-    <string name="result_page">%1$s!</string>
 
     <!-- ABOUT -->
     <string name="about_title">Про WePick!</string>
@@ -249,6 +258,10 @@
     <string name="favorite_title">Обране</string>
     <string name="favorite_add">Додати в обране</string>
     <string name="favorite_remove">Прибрати з обраного</string>
+    <string name="favorite_state_on">В обраному</string>
+    <string name="favorite_state_off">Не в обраному</string>
+    <string name="match_overview_expand">Показати повністю</string>
+    <string name="match_overview_collapse">Згорнути</string>
     <string name="favorite_empty">Тут поки порожньо. Познач тайтл серцем на екрані підбору</string>
     <string name="favorite_nothing_found">Нічого не знайдено</string>
     <string name="favorite_search_hint">Пошук за назвою</string>

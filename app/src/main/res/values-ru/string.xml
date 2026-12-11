@@ -192,16 +192,25 @@
     <string name="back_button">Назад</string>
 
     <!-- CONTENT RESULT -->
-    <string name="result_title">Найдите, что посмотреть!</string>
-    <string name="result_content_name">_</string>
-    <string name="result_rating">Рейтинг:</string>
-    <string name="result_next">Уже смотрели — показать другое</string>
-    <string name="result_previous">Назад</string>
-    <string name="result_reload">Обновить поиск</string>
+    <string name="match_title">ПОДБОР</string>
+    <string name="match_close">Выйти из подбора на главную</string>
+    <string name="match_counter">%1$d ИЗ %2$d</string>
+    <string name="match_counter_desc">Тайтл %1$d из %2$d</string>
+    <string name="match_prev">Предыдущий тайтл</string>
+    <string name="match_next">Следующий тайтл</string>
+    <string name="match_badge">%1$s: %2$s, %3$s</string>
+    <string name="match_badge_no_genres">%1$s, %2$s</string>
+    <plurals name="match_more">
+        <item quantity="one">ЕЩЁ %d ТАЙТЛ</item>
+        <item quantity="few">ЕЩЁ %d ТАЙТЛА</item>
+        <item quantity="many">ЕЩЁ %d ТАЙТЛОВ</item>
+        <item quantity="other">ЕЩЁ %d ТАЙТЛА</item>
+    </plurals>
+    <string name="share_title">Поделиться</string>
+    <string name="share_text">Смотрим: %1$s\n%2$s\n\nНашли в WePick!</string>
     <string name="result_restart">Начать сначала</string>
     <string name="result_end">Вы дошли до конца!</string>
     <string name="result_not_find">К сожалению, ничего не найдено. Попробуйте ещё раз.</string>
-    <string name="result_page">%1$s!</string>
 
     <!-- ABOUT -->
     <string name="about_title">О WePick!</string>
@@ -248,6 +257,10 @@
     <string name="favorite_title">Избранное</string>
     <string name="favorite_add">Добавить в избранное</string>
     <string name="favorite_remove">Убрать из избранного</string>
+    <string name="favorite_state_on">В избранном</string>
+    <string name="favorite_state_off">Не в избранном</string>
+    <string name="match_overview_expand">Показать полностью</string>
+    <string name="match_overview_collapse">Свернуть</string>
     <string name="favorite_empty">Здесь пока пусто. Отметь тайтл сердечком на экране подбора</string>
     <string name="favorite_nothing_found">Ничего не найдено</string>
     <string name="favorite_search_hint">Поиск по названию</string>
