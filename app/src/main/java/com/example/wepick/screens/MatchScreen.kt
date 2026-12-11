@@ -21,16 +21,14 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.wepick.viewmodel.favorite.FavoriteViewModel
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,12 +43,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
-import com.example.wepick.ui.components.CustomMatchButton
-import com.example.wepick.viewmodel.MainViewModel
 import com.example.wepick.R
 import com.example.wepick.navigation.ScreenNav
+import com.example.wepick.ui.components.CustomMatchButton
 import com.example.wepick.ui.theme.AccentRed
 import com.example.wepick.ui.theme.Black
 import com.example.wepick.ui.theme.ButtonResetBg
@@ -60,7 +58,9 @@ import com.example.wepick.ui.theme.PrimaryPurple
 import com.example.wepick.ui.theme.TextTeal
 import com.example.wepick.ui.theme.White
 import com.example.wepick.viewmodel.ContentViewModel
+import com.example.wepick.viewmodel.MainViewModel
 import com.example.wepick.viewmodel.PlayerViewModel
+import com.example.wepick.viewmodel.favorite.FavoriteViewModel
 
 @Composable
 fun MatchScreen(
@@ -269,8 +269,10 @@ fun MatchScreen(
                                     playerViewModel = playerVM,
                                     contentViewModel = contentVM
                                 )
-                                navController.navigate(ScreenNav.Main.route) {
-                                    popUpTo(0)
+                                navController.navigate(ScreenNav.Home.route) {
+                                    popUpTo(ScreenNav.Home.route) {
+                                        inclusive = true
+                                    }
                                 }
                             }
                         )

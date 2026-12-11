@@ -187,11 +187,11 @@ class PlayerViewModel(
         selectedDecadeFriend = decade
     }
 
-    // Reset
+    // Сбрасывает данные подбора для "Начать сначала".
+    // Имя и фото пользователя не трогаем: это данные аккаунта,
+    // их очищает подписка на authStateFlow при выходе
     fun reset() {
-        userName = ""
         friendName = ""
-        userPhotoUrl = null
         isPartnerFriend = false
         selectedCharacterName = ""
         activePlayer = 1
