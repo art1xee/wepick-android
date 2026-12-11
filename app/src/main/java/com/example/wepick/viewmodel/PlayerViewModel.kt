@@ -49,10 +49,6 @@ class PlayerViewModel(
         friendName = name
     }
 
-    fun updateUserName(name: String) {
-        userName = name
-    }
-
     init {
         viewModelScope.launch {
             userRepository.authStateFlow.collect { isAuth ->

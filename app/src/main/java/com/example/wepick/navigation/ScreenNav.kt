@@ -22,7 +22,6 @@ sealed class ScreenNav(val route: String) {
 
     object ProfileSettingScreen : ScreenNav("profile_setting_screen") // screen for settings
     object Home : ScreenNav("home")
-    object Main : ScreenNav("main")             // Экран ввода имени
 
     object Partner : ScreenNav("partner")      // Друг или Персонаж
 

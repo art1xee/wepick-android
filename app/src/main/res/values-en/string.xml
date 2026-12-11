@@ -3,7 +3,6 @@
 
 
     <!-- WELCOME -->
-    <string name="welcome_message">Stop arguing over what to watch! Let’s put some movie matrimony - back in your life.</string>
 
 
     <!-- LOGIN TEXT -->
@@ -16,7 +15,6 @@
     <string name="login_google_button" translatable="false">Continue with Google</string>
     <string name="login_remember_me">Remember me</string>
     <string name="login_forgot_password">Forgot password?</string>
-    <string name="login_email_hint">Enter your email</string>
     <string name="login_password_hint">Enter your password</string>
     <string name="login_credentials_description">Enter your credentials (email and password) in the fields below.</string>
     <string name="login_no_account">"Don't have an account? "</string>

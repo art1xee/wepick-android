@@ -11,7 +11,6 @@ import com.example.wepick.screens.FavoriteRoute
 import com.example.wepick.screens.FriendNameScreen
 import com.example.wepick.screens.GenresScreen
 import com.example.wepick.screens.HomeRoute
-import com.example.wepick.screens.MainScreen
 import com.example.wepick.screens.MatchScreen
 import com.example.wepick.screens.PartnerScreen
 import com.example.wepick.screens.SplashScreen
@@ -143,9 +142,6 @@ fun NavGraph(
                 authViewModel
             )
 
-        }
-        composable(ScreenNav.Main.route) {
-            MainScreen(navController, viewModel, modifier = Modifier, playerVM)
         }
         composable(ScreenNav.Partner.route) {
             PartnerScreen(navController, viewModel, playerVM, modifier = Modifier)

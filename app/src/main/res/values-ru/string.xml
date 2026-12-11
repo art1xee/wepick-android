@@ -2,7 +2,6 @@
 <resources>
 
     <!-- WELCOME -->
-    <string name="welcome_message">Перестаньте спорить о том, что посмотреть! Вернём магию совместного просмотра в вашу жизнь.</string>
 
     <!-- LOGIN TEXT -->
     <string name="login_title">Войти</string>
@@ -14,7 +13,6 @@
     <string name="login_google_button" translatable="false">Продолжить через Google</string>
     <string name="login_remember_me">Запомнить меня</string>
     <string name="login_forgot_password">Забыли пароль?</string>
-    <string name="login_email_hint">Введите email</string>
     <string name="login_password_hint">Введите пароль</string>
     <string name="login_credentials_description">Введите свои данные (email и пароль) в поля ниже.</string>
     <string name="login_no_account">"У меня нет аккаунта, "</string>

@@ -4,7 +4,6 @@
     <string name="app_name" translatable="false">WePick!</string>
 
     <!-- WELCOME -->
-    <string name="welcome_message">Припиніть сперечатися про те, що дивитися! Повернімо кіномагію у ваше життя.</string>
 
     <!-- LOGIN TEXT -->
     <string name="login_title">Вхід</string>
@@ -16,7 +15,6 @@
     <string name="login_google_button">Продовжити через Google</string>
     <string name="login_remember_me">Запам\'ятати мене</string>
     <string name="login_forgot_password">Забули пароль?</string>
-    <string name="login_email_hint">Введіть email</string>
     <string name="login_password_hint">Введіть пароль</string>
     <string name="login_credentials_description">Введіть свій email і пароль у поля нижче.</string>
     <string name="login_no_account">"У мене немає облікового запису, "</string>
