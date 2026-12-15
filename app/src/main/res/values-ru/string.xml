@@ -267,6 +267,8 @@
     <string name="match_overview_collapse">Свернуть</string>
     <string name="favorite_empty">Здесь пока пусто. Отметь тайтл сердечком на экране подбора</string>
     <string name="favorite_nothing_found">Ничего не найдено</string>
+    <string name="favorite_removed">Удалено: %1$s</string>
+    <string name="favorite_undo">ОТМЕНИТЬ</string>
     <string name="favorite_search_hint">Поиск по названию</string>
     <string name="favorite_search_clear">Очистить поиск</string>
     <string name="favorite_filter_all">Все</string>

@@ -76,9 +76,16 @@ class FavoriteViewModel(
             }
             // Удалили раскрытую карточку: закрываем её, иначе при повторном добавлении она откроется сама
             val newExpanded = if (removing && state.isExpanded(item)) null else state.expanded
-            // Удалили ли мы контент из нашего списка в FavoriteScreen
+            // Удалили -> запоминаем тайтл для Snackbar, добавили -> сообщение не нужно
             val newRemoved = if (removing) item else null
-            state.copy(items = newItems, expanded = newExpanded, recentlyRemoved = newRemoved)
+            val index =
+                state.items.indexOfFirst { it.id == item.id && it.mediaType == item.mediaType }
+            state.copy(
+                items = newItems,
+                expanded = newExpanded,
+                recentlyRemoved = newRemoved,
+                removedIndex = index
+            )
         }
         // экран уже обновился, теперь сохраняем то же самое в Firestore
         val nowFavorite = _uiState.value.isFavorite(item)
@@ -96,10 +103,18 @@ class FavoriteViewModel(
 
     // Кнопка "Отменить" в Snackbar: возвращаем только что удалённый тайтл
     fun undoRemove() {
+        // Что удалили: сам тайтл
         val removed = _uiState.value.recentlyRemoved ?: return
         _uiState.update { state ->
+            // Какой индекс был у этого тайтла
+            val index = state.removedIndex
+            val newItems = if (index in 0..state.items.size) {
+                state.items.take(index) + removed + state.items.drop(index)
+            } else {
+                state.items + removed
+            }
             state.copy(
-                items = state.items + removed,
+                items = newItems,
                 recentlyRemoved = null
             )
         }
@@ -108,10 +123,9 @@ class FavoriteViewModel(
                 Log.e("FavoriteViewModel", "Cannot restore favorite", e)
             }
         }
-
     }
 
-    fun onUndoShow() {
+    fun onUndoShown() {
         _uiState.update {
             it.copy(
                 recentlyRemoved = null

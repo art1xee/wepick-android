@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,6 +29,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -242,6 +246,34 @@ fun DarkRetroButton(
                 softWrap = false,
                 color = if (enabled) CardYellow else Black,
                 fontSize = 14.sp
+            )
+        }
+    )
+}
+
+// Жёлтая кнопка для действий на тёмном фоне (отмена удаления): тёмный текст,
+// минимум 48dp по высоте, тень пропадает при нажатии (это делает BaseRetroButton)
+@Composable
+fun YellowRetroButton(
+    onClick: () -> Unit,
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    BaseRetroButton(
+        onClick = onClick,
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .semantics { role = Role.Button },
+        containerColor = CardYellow,
+        showShadow = true,
+        content = {
+            Text(
+                text = text,
+                fontFamily = PressStart2P,
+                maxLines = 1,
+                softWrap = false,
+                color = DarkButtonPurple,
+                fontSize = 10.sp
             )
         }
     )

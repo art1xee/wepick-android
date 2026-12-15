@@ -14,7 +14,10 @@ data class FavoritesUiState(
     val sort: FavoriteSort = FavoriteSort.ADDED_NEW,
     // Карточка, у которой открыто описание; null = все закрыты
     val expanded: ContentItem? = null,
+    // Только что удалённый тайтл для Snackbar "Удалено"; null = показывать нечего
     val recentlyRemoved: ContentItem? = null,
+    // Номер удалённого тайтла в списке, чтобы "Отменить" вернул его на то же место; -1 = неизвестно
+    val removedIndex: Int = -1,
 ) {
     // Есть ли тайтл в избранном. Тот же тайтл = совпали и id, и тип:
     // у фильма и сериала TMDB (и у аниме Jikan) id могут совпасть.

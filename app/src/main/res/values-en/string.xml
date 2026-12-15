@@ -265,6 +265,8 @@
     <string name="match_overview_collapse">Collapse</string>
     <string name="favorite_empty">Nothing here yet. Tap the heart on a title on the match screen</string>
     <string name="favorite_nothing_found">Nothing found</string>
+    <string name="favorite_removed">Removed: %1$s</string>
+    <string name="favorite_undo">UNDO</string>
     <string name="favorite_search_hint">Search by title</string>
     <string name="favorite_search_clear">Clear search</string>
     <string name="favorite_filter_all">All</string>

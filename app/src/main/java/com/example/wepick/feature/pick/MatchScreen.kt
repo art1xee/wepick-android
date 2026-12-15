@@ -262,7 +262,11 @@ fun MatchScreen(
                         favLabel = favLabel,
                         favState = favState,
                         isFav = isFav,
-                        onFavorite = { favoriteVM.toggleFavorite(item) },
+                        onFavorite = {
+                            favoriteVM.toggleFavorite(item)
+                            // На Match Snackbar нет: гасим событие, иначе оно всплывёт на вкладке Избранное
+                            favoriteVM.onUndoShown()
+                        },
                         onShare = { shareContent(context, item) },
                         modifier = if (compact) Modifier.fillMaxWidth() else Modifier.fillMaxSize()
                     )

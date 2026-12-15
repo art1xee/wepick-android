@@ -9,6 +9,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,6 +37,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -93,6 +95,11 @@ fun FavoriteRoute(
 ) {
     val uiState by favoriteVM.uiState.collectAsStateWithLifecycle()
 
+    // Ушли с экрана -> гасим событие, чтобы Snackbar не всплыл при возврате
+    DisposableEffect(Unit) {
+        onDispose { favoriteVM.onUndoShown() }
+    }
+
     FavoriteScreen(
         state = uiState,
         onToggle = favoriteVM::toggleFavorite,
@@ -100,6 +107,8 @@ fun FavoriteRoute(
         onTypeFilterChange = favoriteVM::onTypeFilterChange,
         onSortChange = favoriteVM::onSortChange,
         onToggleExpanded = favoriteVM::toggleExpanded,
+        onUndoRemove = favoriteVM::undoRemove,
+        onUndoShown = favoriteVM::onUndoShown,
         modifier = modifier
     )
 }
@@ -114,98 +123,114 @@ fun FavoriteScreen(
     onTypeFilterChange: (String?) -> Unit,
     onSortChange: (FavoriteSort) -> Unit,
     onToggleExpanded: (ContentItem) -> Unit,
+    onUndoRemove: () -> Unit,
+    onUndoShown: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        PixelTitle(
-            text = stringResource(R.string.favorite_title),
-            singleLineAutoSize = true,
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .semantics { heading() }
-        )
-        Spacer(Modifier.height(16.dp))
-
-        if (state.items.isEmpty()) {
-            // Пустое состояние
-            Box(
+                .fillMaxSize()
+                .padding(16.dp)
+        ) {
+            PixelTitle(
+                text = stringResource(R.string.favorite_title),
+                singleLineAutoSize = true,
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                // Иконка над текстом, по центру, отступ 16dp
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_favorite_empty),
-                        contentDescription = null, // текст рядом всё объясняет
-                        tint = LavenderText,
-                        modifier = Modifier.size(96.dp)
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    Text(
-                        text = stringResource(R.string.favorite_empty),
-                        color = LavenderText,
-                        fontSize = 16.sp,
-                        textAlign = TextAlign.Center
-                    )
+                    .fillMaxWidth()
+                    .semantics { heading() }
+            )
+            Spacer(Modifier.height(16.dp))
+
+            if (state.items.isEmpty()) {
+                // Пустое состояние
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    // Иконка над текстом, по центру, отступ 16dp
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_favorite_empty),
+                            contentDescription = null, // текст рядом всё объясняет
+                            tint = LavenderText,
+                            modifier = Modifier.size(96.dp)
+                        )
+                        Spacer(Modifier.height(16.dp))
+                        Text(
+                            text = stringResource(R.string.favorite_empty),
+                            color = LavenderText,
+                            fontSize = 16.sp,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
-            }
-        } else {
-            val visible = state.visibleItems()
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                // Фильтры первым элементом списка: в альбоме прокручиваются вместе
-                // с карточками и не съедают экран
-                item(key = "filters") {
-                    FavoriteFilters(
-                        state = state,
-                        onQueryChange = onQueryChange,
-                        onTypeFilterChange = onTypeFilterChange,
-                        onSortChange = onSortChange
-                    )
-                }
-                if (visible.isEmpty()) {
-                    // Тайтлы есть, но поиск или фильтр ничего не оставил
-                    item(key = "nothing") {
-                        // Текст, под ним разбитая лупа, всё по центру
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(24.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.favorite_nothing_found),
-                                color = LavenderText,
-                                fontSize = 16.sp,
-                                textAlign = TextAlign.Center
-                            )
-                            Spacer(Modifier.height(16.dp))
-                            Icon(
-                                painter = painterResource(R.drawable.ic_search_empty),
-                                contentDescription = null, // текст рядом всё объясняет
-                                tint = LavenderText,
-                                modifier = Modifier.size(96.dp)
+            } else {
+                val visible = state.visibleItems()
+                LazyColumn(
+                    contentPadding = PaddingValues(bottom = UNDO_LIST_BOTTOM_PADDING),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    // Фильтры первым элементом списка: в альбоме прокручиваются вместе
+                    // с карточками и не съедают экран
+                    item(key = "filters") {
+                        FavoriteFilters(
+                            state = state,
+                            onQueryChange = onQueryChange,
+                            onTypeFilterChange = onTypeFilterChange,
+                            onSortChange = onSortChange
+                        )
+                    }
+                    if (visible.isEmpty()) {
+                        // Тайтлы есть, но поиск или фильтр ничего не оставил
+                        item(key = "nothing") {
+                            // Текст, под ним разбитая лупа, всё по центру
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(24.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.favorite_nothing_found),
+                                    color = LavenderText,
+                                    fontSize = 16.sp,
+                                    textAlign = TextAlign.Center
+                                )
+                                Spacer(Modifier.height(16.dp))
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_search_empty),
+                                    contentDescription = null, // текст рядом всё объясняет
+                                    tint = LavenderText,
+                                    modifier = Modifier.size(96.dp)
+                                )
+                            }
+                        }
+                    } else {
+                        // Ключ из типа и id: у фильма и сериала id может совпасть
+                        items(visible, key = { "${it.mediaType}-${it.id}" }) { item ->
+                            FavoriteItemCard(
+                                item = item,
+                                expanded = state.isExpanded(item),
+                                onToggle = { onToggle(item) },
+                                onClick = { onToggleExpanded(item) },
+                                // Плавное исчезновение, подъезд соседей и появление при "ОТМЕНИТЬ"
+                                modifier = Modifier.animateItem()
                             )
                         }
-                    }
-                } else {
-                    // Ключ из типа и id: у фильма и сериала id может совпасть
-                    items(visible, key = { "${it.mediaType}-${it.id}" }) { item ->
-                        FavoriteItemCard(
-                            item = item,
-                            expanded = state.isExpanded(item),
-                            onToggle = { onToggle(item) },
-                            onClick = { onToggleExpanded(item) }
-                        )
                     }
                 }
             }
         }
+
+        // Плашка отмены поверх контента внизу (нижняя панель лежит вне этого экрана)
+        UndoSnackbarHost(
+            removed = state.recentlyRemoved,
+            onUndo = onUndoRemove,
+            onShown = onUndoShown
+        )
     }
 }
 
@@ -458,10 +483,11 @@ private fun FavoriteItemCard(
     expanded: Boolean,
     onToggle: () -> Unit,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(14.dp)
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .animateContentSize()
             .clip(shape)
@@ -610,6 +636,8 @@ private fun PreviewScreen(state: FavoritesUiState) {
         onQueryChange = {},
         onTypeFilterChange = {},
         onSortChange = {},
-        onToggleExpanded = {}
+        onToggleExpanded = {},
+        onUndoRemove = {},
+        onUndoShown = {}
     )
 }

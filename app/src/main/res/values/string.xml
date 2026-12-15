@@ -268,6 +268,8 @@
     <string name="match_overview_collapse">Згорнути</string>
     <string name="favorite_empty">Тут поки порожньо. Познач тайтл серцем на екрані підбору</string>
     <string name="favorite_nothing_found">Нічого не знайдено</string>
+    <string name="favorite_removed">Видалено: %1$s</string>
+    <string name="favorite_undo">СКАСУВАТИ</string>
     <string name="favorite_search_hint">Пошук за назвою</string>
     <string name="favorite_search_clear">Очистити пошук</string>
     <string name="favorite_filter_all">Усі</string>
