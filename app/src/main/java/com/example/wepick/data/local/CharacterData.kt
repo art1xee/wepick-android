@@ -42,7 +42,7 @@ val characterList = listOf(
     ),
     Character(
         id = "sherlock",
-        name = "Sherlock H.",
+        name = "Sherlock",
         imageRes = R.drawable.sherlock,
         likes = listOf("Mystery", "Crime", "Thriller", "Drama"),
         dislikes = listOf("Romance", "Reality", "Music", "Kids", "Comedy"),
@@ -74,7 +74,7 @@ val characterList = listOf(
     ),
     Character(
         id = "saul_good_man",
-        name = "Saul Good Man",
+        name = "Saul Goodman",
         imageRes = R.drawable.saul_good_man,
         likes = listOf("Comedy", "Crime", "Drama"),
         dislikes = listOf("Horror", "War", "Western", "Sci-Fi"),
