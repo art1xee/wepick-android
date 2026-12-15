@@ -13,7 +13,7 @@ interface TmdbApiService {
         @Query("primary_release_date.lte") dateEnd: String,
         @Query("without_genres") withoutGenres: String? = null, // исключаемые жанры, ID через запятую
         @Query("page") page: Int = 1,
-        @Query("language") language: String = "ru_RU",
+        @Query("language") language: String,
     ): TmdbResponse
 
     @GET("discover/tv")
@@ -24,6 +24,6 @@ interface TmdbApiService {
         @Query("first_air_date.lte") dateEnd: String,
         @Query("without_genres") withoutGenres: String? = null, // исключаемые жанры, ID через запятую
         @Query("page") page: Int = 1,
-        @Query("language") language: String = "ru_RU",
+        @Query("language") language: String,
     ): TmdbResponse
 }

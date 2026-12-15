@@ -88,6 +88,7 @@ class ContentViewModel : ViewModel() {
         selectedDislikesFriend: List<Int>,
         selectedDecade: Int,
         selectedDecadeFriend: Int,
+        language: String,
     ) {
         cancelMatching()
 
@@ -125,15 +126,16 @@ class ContentViewModel : ViewModel() {
                         genreIds.firstOrNull()?.toString(),
                         withoutGenres,
                         minYear,
-                        maxYear
-                    )
+                        maxYear,
 
+                    )
                     else -> performTmdbDiscover(
                         type,
                         withGenres,
                         withoutGenres,
                         minYear,
-                        maxYear
+                        maxYear,
+                        language,
                     )
                 }
                 _uiState.value = ContentUiState.Success
@@ -165,7 +167,7 @@ class ContentViewModel : ViewModel() {
         genreIds: String?,
         withoutGenres: String?,
         startYear: Int,
-        endYear: Int
+        endYear: Int,
     ) {
         val startDate = "$startYear-01-01"
         val endDate = "$endYear-12-31"
@@ -213,7 +215,8 @@ class ContentViewModel : ViewModel() {
         genres: String?,
         withoutGenres: String?,
         start: Int,
-        end: Int
+        end: Int,
+        language: String
     ) = coroutineScope {
         val responses = (1..Paging.MAX_PAGES).map { page ->
             async {
@@ -226,6 +229,7 @@ class ContentViewModel : ViewModel() {
                             dateEnd = "$end-12-31",
                             withoutGenres = withoutGenres,
                             page = page,
+                            language = language
                         )
                     } else {
                         RetrofitClient.instanceTmdb.getDiscoveryTV(
@@ -235,6 +239,7 @@ class ContentViewModel : ViewModel() {
                             dateEnd = "$end-12-31",
                             withoutGenres = withoutGenres,
                             page = page,
+                            language = language
                         )
                     }
                 } catch (e: CancellationException) {

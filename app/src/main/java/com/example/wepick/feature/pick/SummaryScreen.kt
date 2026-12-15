@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -64,6 +65,7 @@ import com.example.wepick.data.local.characterList
 import com.example.wepick.data.model.ContentType
 import com.example.wepick.domain.buildMatchPlan
 import com.example.wepick.domain.groupGenres
+import com.example.wepick.domain.tmdbLanguage
 import com.example.wepick.feature.auth.components.AuthErrorBanner
 import com.example.wepick.ui.components.DarkRetroButton
 import com.example.wepick.ui.components.FindContentButton
@@ -80,6 +82,7 @@ import com.example.wepick.ui.theme.Nunito
 import com.example.wepick.ui.theme.PressStart2P
 import com.example.wepick.ui.theme.White
 import com.example.wepick.util.Language
+import com.example.wepick.util.LocaleSettings
 
 @Composable
 fun SummaryScreen(
@@ -338,6 +341,8 @@ fun SummaryScreen(
             Spacer(Modifier.height(16.dp))
         }
 
+        val context = LocalContext.current
+        val language = tmdbLanguage(LocaleSettings.getLanguage(context))
         // Запуск ре-подбора: им пользуется кнопка "Найти" и "Попробовать снова"
         val startMatching: () -> Unit = {
             val type = selectedType
@@ -350,6 +355,7 @@ fun SummaryScreen(
                     selectedDislikesFriend = playerVM.selectedDislikesFriend,
                     selectedDecade = playerVM.selectedDecade,
                     selectedDecadeFriend = playerVM.selectedDecadeFriend,
+                    language = language
                 )
             }
         }
