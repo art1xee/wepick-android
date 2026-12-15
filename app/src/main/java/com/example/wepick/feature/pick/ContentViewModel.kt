@@ -1,5 +1,6 @@
 package com.example.wepick.feature.pick
 
+import android.util.Log
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
@@ -21,10 +22,25 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.IOException
+import kotlin.time.Duration.Companion.milliseconds
 
+
+sealed interface ContentUiState {
+    data object Idle : ContentUiState
+    data object Loading : ContentUiState
+    data object Success : ContentUiState
+    data object Error : ContentUiState
+}
 
 class ContentViewModel : ViewModel() {
+
+    private val _uiState = MutableStateFlow<ContentUiState>(ContentUiState.Idle)
+    val uiState: StateFlow<ContentUiState> = _uiState.asStateFlow()
     private val _items = mutableStateOf<List<ContentItem>>(emptyList())
     val items: State<List<ContentItem>> = _items
 
@@ -32,8 +48,6 @@ class ContentViewModel : ViewModel() {
     private var pool: List<ContentItem> = emptyList()
     private var batchStart: Int = 0
 
-    private val _isMatching = mutableStateOf(false)
-    val isMatching: State<Boolean> = _isMatching
 
     init {
         loadContent(ContentType.Movie, BuildConfig.TMDB_API_KEY)
@@ -78,6 +92,15 @@ class ContentViewModel : ViewModel() {
         }
     }
 
+    fun cancelMatching() {
+        matchJob?.cancel()
+        _uiState.value = ContentUiState.Idle
+    }
+
+    fun onNavigationHandled() {
+        _uiState.value = ContentUiState.Idle
+    }
+
     fun processMatches(
         type: ContentType,
         selectedLikes: List<Int>,
@@ -86,11 +109,11 @@ class ContentViewModel : ViewModel() {
         selectedDislikesFriend: List<Int>,
         selectedDecade: Int,
         selectedDecadeFriend: Int,
-        onDone: () -> Unit,
     ) {
-        matchJob?.cancel()
-        _isMatching.value = true
+        cancelMatching()
+
         matchJob = viewModelScope.launch {
+            _uiState.value = ContentUiState.Loading
             try {
                 val plan = buildMatchPlan(
                     likes = selectedLikes,
@@ -134,13 +157,12 @@ class ContentViewModel : ViewModel() {
                         maxYear
                     )
                 }
-                onDone()
+                _uiState.value = ContentUiState.Success
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                println("Search Error: ${e.message}")
-            } finally {
-                _isMatching.value = false
+                Log.e("ContentViewModel", "Search Error", e)
+                _uiState.value = ContentUiState.Error
             }
         }
     }
@@ -169,9 +191,10 @@ class ContentViewModel : ViewModel() {
         val startDate = "$startYear-01-01"
         val endDate = "$endYear-12-31"
         val results = mutableListOf<AnimeItem>()
+        var gotAnyResponse = false
 
         for (page in 1..Paging.MAX_PAGES) {
-            if (page > 1) delay(Paging.JIKAN_DELAY_MS)
+            if (page > 1) delay(Paging.JIKAN_DELAY_MS.milliseconds)
 
             try {
                 val response = RetrofitClient.instanceJikan.searchAnime(
@@ -181,6 +204,7 @@ class ContentViewModel : ViewModel() {
                     startDate = startDate,
                     endDate = endDate,
                 )
+                gotAnyResponse = true
 
                 val pageData = response.data
                 if (pageData.isEmpty()) break
@@ -190,7 +214,6 @@ class ContentViewModel : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 println("Jikan page $page error: ${e.message}")
-
                 if (e.message?.contains("429") == true) {
                     delay(2000)
                 }
@@ -198,6 +221,9 @@ class ContentViewModel : ViewModel() {
         }
 
         val deduped = results.distinctBy { it.malId }.map { it.toContentItem() }
+        if (!gotAnyResponse) {
+            throw IOException("All Jikan pages failed!")
+        }
         println("Jikan search finished: raw=${results.size}, deduped=${deduped.size}")
         setPool(deduped)
     }
@@ -240,6 +266,9 @@ class ContentViewModel : ViewModel() {
                 }
             }
         }.awaitAll().filterNotNull()
+        if (responses.isEmpty()) {
+            throw IOException("All TMDB pages failed!")
+        }
         setPool(
             responses
                 .flatMap { it.results }
@@ -249,7 +278,7 @@ class ContentViewModel : ViewModel() {
     }
 
     fun resetItems() {
-        matchJob?.cancel()
+        cancelMatching()
         pool = emptyList()
         batchStart = 0
         _items.value = emptyList()

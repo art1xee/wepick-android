@@ -187,6 +187,10 @@
     <string name="summary_group_exclude">ИСКЛЮЧАЕМ</string>
     <string name="summary_no_common">Общих жанров нет: ищем любые, кроме исключённых</string>
     <string name="summary_years">ГОДЫ</string>
+    <string name="summary_searching">ИЩЕМ</string>
+    <string name="summary_searching_hint">Это может занять до минуты</string>
+    <string name="summary_error">Не получилось найти тайтлы. Проверь интернет и попробуй снова.</string>
+    <string name="summary_retry">ПОПРОБОВАТЬ СНОВА</string>
 
     <!-- LOADING -->
     <string name="loading">Загрузка…</string>

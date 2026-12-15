@@ -1,5 +1,13 @@
 package com.example.wepick.feature.pick
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.StartOffset
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,9 +28,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
@@ -31,18 +41,22 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.wepick.R
 import com.example.wepick.data.local.GenresData
@@ -50,6 +64,8 @@ import com.example.wepick.data.local.characterList
 import com.example.wepick.data.model.ContentType
 import com.example.wepick.domain.buildMatchPlan
 import com.example.wepick.domain.groupGenres
+import com.example.wepick.feature.auth.components.AuthErrorBanner
+import com.example.wepick.ui.components.DarkRetroButton
 import com.example.wepick.ui.components.FindContentButton
 import com.example.wepick.ui.components.PlayerAvatar
 import com.example.wepick.ui.components.ScreenHeader
@@ -58,6 +74,7 @@ import com.example.wepick.ui.theme.CardYellow
 import com.example.wepick.ui.theme.DarkButtonPurple
 import com.example.wepick.ui.theme.FieldBorder
 import com.example.wepick.ui.theme.FriendColor
+import com.example.wepick.ui.theme.LavenderText
 import com.example.wepick.ui.theme.LikeTeal
 import com.example.wepick.ui.theme.Nunito
 import com.example.wepick.ui.theme.PressStart2P
@@ -76,6 +93,16 @@ fun SummaryScreen(
     val userName = playerVM.userName
     val friendName = playerVM.friendName
     val isFriend = playerVM.isPartnerFriend
+    val matchState by contentVM.uiState.collectAsStateWithLifecycle()
+
+    // Поиск закончился: переходим на Match и гасим Success,
+    // чтобы при возврате на Summary не перейти снова
+    LaunchedEffect(matchState) {
+        if (matchState is ContentUiState.Success) {
+            viewModel.navigateToMatch(navController)
+            contentVM.onNavigationHandled()
+        }
+    }
 
     val lang = when (viewModel.currentLanguage.value) {
         Language.UK -> Language.UA
@@ -83,13 +110,21 @@ fun SummaryScreen(
         else -> Language.EN
     }
 
-
     val contentDisplayName = when (selectedType) {
         ContentType.Movie -> stringResource(R.string.selection_movie)
         ContentType.Tv -> stringResource(R.string.selection_series)
         ContentType.Anime -> stringResource(R.string.selection_anime)
         null -> ""
     }
+
+    // Выход назад: сначала останавливаем поиск, потом закрываем экран
+    val goBack: () -> Unit = {
+        contentVM.cancelMatching()
+        navController.popBackStack()
+    }
+
+    // Отменяем поиск при уходе, иначе он сам переведёт на Match (при повороте не срабатывает)
+    BackHandler(onBack = goBack)
 
     // Внешний Column: сверху прокручиваемое содержимое, снизу закреплённая кнопка
     Column(
@@ -109,7 +144,7 @@ fun SummaryScreen(
             // Шапка и плашка внутри прокрутки: в альбомной ориентации листается всё, кроме кнопки
             ScreenHeader(
                 title = stringResource(R.string.summary_screen_title),
-                onBack = { navController.popBackStack() },
+                onBack = goBack,
                 modifier = Modifier.padding(bottom = 12.dp)
             )
 
@@ -211,11 +246,19 @@ fun SummaryScreen(
                 } else {
                     GenreRows(
                         indexes = groups.search,
-                        likes1 = playerVM.selectedLikes, dislikes1 = playerVM.selectedDislikes,
-                        likes2 = playerVM.selectedLikesFriend, dislikes2 = playerVM.selectedDislikesFriend,
-                        lang = lang, enGenres = enGenres, name1 = spokenName1, name2 = spokenName2,
-                        textColor = DarkButtonPurple, textWeight = FontWeight.ExtraBold, textSize = 15.sp,
-                        rowBackground = CardYellow, likeTint = DarkButtonPurple,
+                        likes1 = playerVM.selectedLikes,
+                        dislikes1 = playerVM.selectedDislikes,
+                        likes2 = playerVM.selectedLikesFriend,
+                        dislikes2 = playerVM.selectedDislikesFriend,
+                        lang = lang,
+                        enGenres = enGenres,
+                        name1 = spokenName1,
+                        name2 = spokenName2,
+                        textColor = DarkButtonPurple,
+                        textWeight = FontWeight.ExtraBold,
+                        textSize = 15.sp,
+                        rowBackground = CardYellow,
+                        likeTint = DarkButtonPurple,
                         commonLabel = stringResource(R.string.summary_common_genre)
                     )
                 }
@@ -295,18 +338,10 @@ fun SummaryScreen(
             Spacer(Modifier.height(16.dp))
         }
 
-        // Кнопка вне прокрутки: всегда видна внизу экрана
-        val isMatching by contentVM.isMatching
-        FindContentButton(
-            navController = navController,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 12.dp),
-            route = "",
-            text = stringResource(R.string.summary_find_button, contentDisplayName),
-            enabled = !isMatching && selectedType != null,
-            onNextClick = {
-                val type = selectedType ?: return@FindContentButton
+        // Запуск ре-подбора: им пользуется кнопка "Найти" и "Попробовать снова"
+        val startMatching: () -> Unit = {
+            val type = selectedType
+            if (type != null) {
                 contentVM.processMatches(
                     type = type,
                     selectedLikes = playerVM.selectedLikes,
@@ -315,11 +350,115 @@ fun SummaryScreen(
                     selectedDislikesFriend = playerVM.selectedDislikesFriend,
                     selectedDecade = playerVM.selectedDecade,
                     selectedDecadeFriend = playerVM.selectedDecadeFriend,
-                    onDone = { viewModel.navigateToMatch(navController) })
+                )
             }
-        )
+        }
+
+        // Состояние поиска над кнопкой: идёт поиск или ошибка
+        AnimatedVisibility(visible = matchState is ContentUiState.Loading) {
+            SearchingIndicator(modifier = Modifier.padding(top = 12.dp))
+        }
+        AnimatedVisibility(visible = matchState is ContentUiState.Error) {
+            MatchErrorBanner(
+                text = stringResource(R.string.summary_error),
+                modifier = Modifier.padding(top = 12.dp)
+            )
+        }
+
+        if (matchState is ContentUiState.Error) {
+            // При ошибке вместо "Найти" одна кнопка повтора
+            DarkRetroButton(
+                onClick = startMatching,
+                text = stringResource(R.string.summary_retry),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp)
+            )
+        } else {
+            FindContentButton(
+                navController = navController,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp),
+                route = "",
+                text = stringResource(R.string.summary_find_button, contentDisplayName),
+                enabled = matchState !is ContentUiState.Loading && selectedType != null,
+                onNextClick = startMatching
+            )
+        }
         Spacer(Modifier.height(24.dp))
     }
+}
+
+// Блок "ИЩЕМ": три мигающих квадрата по очереди и подсказка про ожидание
+@Composable
+private fun SearchingIndicator(modifier: Modifier = Modifier) {
+    val title = stringResource(R.string.summary_searching)
+    val hint = stringResource(R.string.summary_searching_hint)
+    val transition = rememberInfiniteTransition(label = "searching")
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            // Один текст на весь блок, Polite: озвучится без прерывания
+            .semantics(mergeDescendants = true) {
+                contentDescription = "$title. $hint"
+                liveRegion = LiveRegionMode.Polite
+            },
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(text = title, fontFamily = PressStart2P, fontSize = 12.sp, color = CardYellow)
+            Spacer(Modifier.width(10.dp))
+            repeat(3) { index ->
+                // Каждый квадрат стартует со сдвигом: мигают по очереди
+                val alpha by transition.animateFloat(
+                    initialValue = 0.2f,
+                    targetValue = 1f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(450),
+                        repeatMode = RepeatMode.Reverse,
+                        initialStartOffset = StartOffset(index * 150)
+                    ),
+                    label = "dot$index"
+                )
+                Box(
+                    Modifier
+                        .padding(horizontal = 3.dp)
+                        .size(10.dp)
+                        .alpha(alpha)
+                        .background(CardYellow)
+                )
+            }
+        }
+        Text(
+            text = hint,
+            fontFamily = Nunito,
+            fontSize = 13.sp,
+            color = LavenderText,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 6.dp)
+        )
+    }
+}
+
+// Плашка ошибки подбора: стиль ошибки входа, озвучивается сразу
+@Composable
+private fun MatchErrorBanner(text: String, modifier: Modifier = Modifier) {
+    Box(modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+        AuthErrorBanner(text = text)
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF3A1F6B)
+@Composable
+private fun SearchingIndicatorPreview() {
+    SearchingIndicator()
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF3A1F6B)
+@Composable
+private fun MatchErrorBannerPreview() {
+    MatchErrorBanner(text = stringResource(R.string.summary_error))
 }
 
 // Плашка "СМОТРИМ: ФИЛЬМЫ": тёмный фон, рамка, жёлтый текст

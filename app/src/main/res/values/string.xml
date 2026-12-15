@@ -188,6 +188,10 @@
     <string name="summary_group_exclude">ВИКЛЮЧАЄМО</string>
     <string name="summary_no_common">Спільних жанрів немає: шукаємо будь-які, крім виключених</string>
     <string name="summary_years">РОКИ</string>
+    <string name="summary_searching">ШУКАЄМО</string>
+    <string name="summary_searching_hint">Це може тривати до хвилини</string>
+    <string name="summary_error">Не вдалося знайти тайтли. Перевір інтернет і спробуй знову.</string>
+    <string name="summary_retry">СПРОБУВАТИ ЗНОВУ</string>
 
     <!-- LOADING -->
     <string name="loading">Завантаження…</string>
