@@ -93,8 +93,8 @@ import com.example.wepick.ui.theme.White
 import com.example.wepick.util.Language
 import com.example.wepick.util.Paging
 import com.example.wepick.util.shareContent
-import java.util.Locale
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 // Ниже этой высоты экрана (dp) места мало: прокручивается весь экран, постер фиксированной высоты
 private const val COMPACT_SCREEN_HEIGHT_DP = 700
@@ -264,8 +264,6 @@ fun MatchScreen(
                         isFav = isFav,
                         onFavorite = {
                             favoriteVM.toggleFavorite(item)
-                            // На Match Snackbar нет: гасим событие, иначе оно всплывёт на вкладке Избранное
-                            favoriteVM.onUndoShown()
                         },
                         onShare = { shareContent(context, item) },
                         modifier = if (compact) Modifier.fillMaxWidth() else Modifier.fillMaxSize()

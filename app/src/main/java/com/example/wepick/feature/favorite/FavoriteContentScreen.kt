@@ -68,7 +68,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.wepick.R
 import com.example.wepick.data.model.ContentItem
-import com.example.wepick.navigation.MainScaffold
 import com.example.wepick.ui.components.PixelTitle
 import com.example.wepick.ui.components.hardShadow
 import com.example.wepick.ui.components.typeColor
@@ -102,7 +101,7 @@ fun FavoriteRoute(
 
     FavoriteScreen(
         state = uiState,
-        onToggle = favoriteVM::toggleFavorite,
+        onToggle = { item -> favoriteVM.toggleFavorite(item, withUndo = true)},
         onQueryChange = favoriteVM::onQueryChange,
         onTypeFilterChange = favoriteVM::onTypeFilterChange,
         onSortChange = favoriteVM::onSortChange,

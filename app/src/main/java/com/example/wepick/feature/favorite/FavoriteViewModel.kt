@@ -62,7 +62,7 @@ class FavoriteViewModel(
 
     // Сердечко: тайтл уже в избранном - убираем, нет - добавляем.
     // Старый список не меняем, а собираем новый: StateFlow замечает только новый объект
-    fun toggleFavorite(item: ContentItem) {
+    fun toggleFavorite(item: ContentItem, withUndo: Boolean = false) {
         // Всё считаем внутри update из свежего state: двойной тап не потеряется
         _uiState.update { state ->
             // true = тайтл уже в избранном, значит удаляем
@@ -77,7 +77,7 @@ class FavoriteViewModel(
             // Удалили раскрытую карточку: закрываем её, иначе при повторном добавлении она откроется сама
             val newExpanded = if (removing && state.isExpanded(item)) null else state.expanded
             // Удалили -> запоминаем тайтл для Snackbar, добавили -> сообщение не нужно
-            val newRemoved = if (removing) item else null
+            val newRemoved = if (removing && withUndo) item else null
             val index =
                 state.items.indexOfFirst { it.id == item.id && it.mediaType == item.mediaType }
             state.copy(
