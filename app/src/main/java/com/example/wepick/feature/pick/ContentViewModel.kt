@@ -128,7 +128,7 @@ class ContentViewModel : ViewModel() {
                         minYear,
                         maxYear,
 
-                    )
+                        )
                     else -> performTmdbDiscover(
                         type,
                         withGenres,
@@ -174,7 +174,7 @@ class ContentViewModel : ViewModel() {
         val results = mutableListOf<AnimeItem>()
         var gotAnyResponse = false
 
-        for (page in 1..Paging.MAX_PAGES) {
+        for (page in 1..Paging.JIKAN_MAX_PAGES) {
             if (page > 1) delay(Paging.JIKAN_DELAY_MS.milliseconds)
 
             try {
@@ -194,6 +194,8 @@ class ContentViewModel : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                // Ни одна страница ещё не ответила, а эта упала: Jikan лежит, остальные не ждём -> сразу ошибка
+                if (!gotAnyResponse) throw IOException("Jikan is not responding", e)
                 println("Jikan page $page error: ${e.message}")
                 if (e.message?.contains("429") == true) {
                     delay(2000)
