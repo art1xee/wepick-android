@@ -48,13 +48,6 @@ class ContentViewModel : ViewModel() {
     private var pool: List<ContentItem> = emptyList()
     private var batchStart: Int = 0
 
-
-    init {
-        loadContent(ContentType.Movie, BuildConfig.TMDB_API_KEY)
-        loadContent(ContentType.Tv, BuildConfig.TMDB_API_KEY)
-        loadContent(ContentType.Anime, BuildConfig.JIKAN_BASE_URL)
-    }
-
     private fun setPool(items: List<ContentItem>) {
         pool = items
         batchStart = 0
@@ -77,20 +70,6 @@ class ContentViewModel : ViewModel() {
         emitCurrentBatch()
     }
 
-    fun loadContent(type: ContentType, apiKey: String) {
-        viewModelScope.launch {
-            try {
-                val contentList: List<ContentItem> = when (type) {
-                    ContentType.Movie -> RetrofitClient.instanceTmdb.getPopularMovies(apiKey).results.map { it.toContentItem() }
-                    ContentType.Tv -> RetrofitClient.instanceTmdb.getPopularTV(apiKey).results.map { it.toContentItem() }
-                    ContentType.Anime -> RetrofitClient.instanceJikan.getTopAnime().data.map { it.toContentItem() }
-                }
-                _items.value = contentList
-            } catch (e: Exception) {
-                println("CAUGHT ERROR: ${e.message} ")
-            }
-        }
-    }
 
     fun cancelMatching() {
         matchJob?.cancel()
@@ -282,8 +261,5 @@ class ContentViewModel : ViewModel() {
         pool = emptyList()
         batchStart = 0
         _items.value = emptyList()
-        loadContent(ContentType.Movie, BuildConfig.TMDB_API_KEY)
-        loadContent(ContentType.Tv, BuildConfig.TMDB_API_KEY)
-        loadContent(ContentType.Anime, BuildConfig.JIKAN_BASE_URL)
     }
 }
