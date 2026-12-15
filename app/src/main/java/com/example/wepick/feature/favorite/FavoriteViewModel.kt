@@ -76,7 +76,9 @@ class FavoriteViewModel(
             }
             // Удалили раскрытую карточку: закрываем её, иначе при повторном добавлении она откроется сама
             val newExpanded = if (removing && state.isExpanded(item)) null else state.expanded
-            state.copy(items = newItems, expanded = newExpanded)
+            // Удалили ли мы контент из нашего списка в FavoriteScreen
+            val newRemoved = if (removing) item else null
+            state.copy(items = newItems, expanded = newExpanded, recentlyRemoved = newRemoved)
         }
         // экран уже обновился, теперь сохраняем то же самое в Firestore
         val nowFavorite = _uiState.value.isFavorite(item)
@@ -89,6 +91,31 @@ class FavoriteViewModel(
             result.onFailure { e ->
                 Log.e("FavoriteViewModel", "Cannot save favorite list", e)
             }
+        }
+    }
+
+    // Кнопка "Отменить" в Snackbar: возвращаем только что удалённый тайтл
+    fun undoRemove() {
+        val removed = _uiState.value.recentlyRemoved ?: return
+        _uiState.update { state ->
+            state.copy(
+                items = state.items + removed,
+                recentlyRemoved = null
+            )
+        }
+        viewModelScope.launch {
+            userRepository.addFavorite(removed).onFailure { e ->
+                Log.e("FavoriteViewModel", "Cannot restore favorite", e)
+            }
+        }
+
+    }
+
+    fun onUndoShow() {
+        _uiState.update {
+            it.copy(
+                recentlyRemoved = null
+            )
         }
     }
 
