@@ -157,63 +157,6 @@ class ProfileSettingViewModel(
         }
     }
 
-    fun onPushEnabledChanged(value: Boolean) {
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    isLoading = true
-                )
-            }
-            userRepository.setPushEnabled(value)
-                .onSuccess {
-                    _uiState.update {
-                        it.copy(
-                            userProfile = it.userProfile?.copy(pushEnabled = value),
-                            isLoading = false
-                        )
-                    }
-                }.onFailure { e ->
-                    Log.e("SET_PUSH-MSG_ERROR", "Set push messages error: ${e.message}", e)
-                    _uiState.update {
-                        it.copy(
-                            error = e.localizedMessage?.let { msg -> UiText.DynamicString(msg) }
-                                ?: UiText.DynamicString("Set Push-messages error"),
-                            isLoading = false
-                        )
-                    }
-                }
-        }
-
-    }
-
-    fun onEmailEnabledChanged(value: Boolean) {
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    isLoading = true
-                )
-            }
-            userRepository.setEmailEnabled(value)
-                .onSuccess {
-                    _uiState.update {
-                        it.copy(
-                            userProfile = it.userProfile?.copy(emailEnabled = value),
-                            isLoading = false
-                        )
-                    }
-                }.onFailure { e ->
-                    Log.e("SET_EMAIL-MSG_ERROR", "Set email msg error: ${e.message}", e)
-                    _uiState.update {
-                        it.copy(
-                            error = e.localizedMessage?.let { msg -> UiText.DynamicString(msg) }
-                                ?: UiText.DynamicString("Set email msg error"),
-                            isLoading = false
-                        )
-                    }
-                }
-        }
-    }
-
     fun sendPasswordResetEmail() {
         viewModelScope.launch {
             _uiState.update {

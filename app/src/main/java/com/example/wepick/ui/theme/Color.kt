@@ -77,3 +77,7 @@ val LikeTeal = Color(0xFF5FD3CC)
 val RowTileBg = Color(0xFF3E1F5E)
 val SwitchOffTrack = Color(0xFF4A2F6B)
 val SoftRed = Color(0xFFFF8A99)
+
+// Плашка ошибки подбора на Summary: тёмно-красная подложка и светлый текст
+val ErrorBannerBg = Color(0xFF3B0A14)
+val ErrorBannerText = Color(0xFFFFE4E4)

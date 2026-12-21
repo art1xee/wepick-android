@@ -90,8 +90,6 @@
 
     <!--PROFILE SETTINGS -->
     <string name="profile_setting_label">Профиль</string>
-    <string name="profile_setting_personal_data_title">Личные данные</string>
-    <string name="profile_setting_personal_data_subtitle">Имя, фото, о себе</string>
     <string name="profile_setting_help_title">Помощь</string>
     <string name="profile_setting_change_password_title">Изменить пароль</string>
     <string name="profile_setting_change_password_subtitle">Измените пароль вашего аккаунта</string>
@@ -197,7 +195,7 @@
     <string name="summary_years">ГОДЫ</string>
     <string name="summary_searching">ИЩЕМ</string>
     <string name="summary_searching_hint">Это может занять до минуты</string>
-    <string name="summary_error">Не получилось найти тайтлы. Проверь интернет и попробуй снова.</string>
+    <string name="summary_error">Сервис не ответил. Попробуй ещё раз чуть позже.</string>
     <string name="summary_retry">ПОПРОБОВАТЬ СНОВА</string>
 
     <!-- LOADING -->
@@ -234,8 +232,7 @@
     <!-- SETTINGS -->
     <string name="settings_language">Выберите язык:</string>
     <string name="settings_privacy">Приватный профиль</string>
-    <string name="settings_push">Push-уведомления</string>
-    <string name="settings_email">Email-уведомления</string>
+    <string name="settings_notifications">Уведомления</string>
     <string name="language_screen_label">Язык</string>
 
     <!-- HELP SCREEN -->

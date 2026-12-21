@@ -90,8 +90,6 @@
 
     <!--PROFILE SETTINGS -->
     <string name="profile_setting_label">Profile</string>
-    <string name="profile_setting_personal_data_title">Personal Data</string>
-    <string name="profile_setting_personal_data_subtitle">Name, photo, bio</string>
     <string name="profile_setting_help_title">Help</string>
     <string name="profile_setting_change_password_title">Change Password</string>
     <string name="profile_setting_change_password_subtitle">Change the password of your account</string>
@@ -197,7 +195,7 @@
     <string name="summary_years">YEARS</string>
     <string name="summary_searching">SEARCHING</string>
     <string name="summary_searching_hint">This may take up to a minute</string>
-    <string name="summary_error">Could not find titles. Check your internet and try again.</string>
+    <string name="summary_error">The service did not respond. Please try again a little later.</string>
     <string name="summary_retry">TRY AGAIN</string>
 
     <!-- LOADING -->
@@ -232,8 +230,7 @@
     <!-- SETTINGS -->
     <string name="settings_language">Select language: </string>
     <string name="settings_privacy">Private profile</string>
-    <string name="settings_push">Push notifications</string>
-    <string name="settings_email">Email notifications</string>
+    <string name="settings_notifications">Notifications</string>
     <string name="language_screen_label">Language</string>
 
     <!-- HELP SCREEN -->

@@ -12,7 +12,6 @@ sealed class ScreenNav(val route: String) {
     object Security : ScreenNav("security")
 
     object DeleteAccount : ScreenNav("delete_account")
-    object PersonalData : ScreenNav("personal_data")
     object LanguagePicker : ScreenNav("language_picker")
     object ProfileEdit : ScreenNav("profile_edit")
     object ForgotPassword : ScreenNav("forgot_password") // Screen when user forgot his password 

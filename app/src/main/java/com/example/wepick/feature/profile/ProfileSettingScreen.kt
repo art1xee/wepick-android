@@ -23,11 +23,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.Help
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
@@ -59,6 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.wepick.R
 import com.example.wepick.data.model.UserProfile
+import com.example.wepick.util.openNotificationSettings
 import com.example.wepick.feature.profile.components.ActionConfirmDialog
 import com.example.wepick.navigation.ScreenNav
 import com.example.wepick.ui.components.PixelTitle
@@ -121,11 +120,9 @@ fun ProfileRoute(
         profile = uiState.userProfile,
         languageLabel = languageName(LocaleSettings.getLanguage(context)),
         onEditClick = { navController.navigate(ScreenNav.ProfileEdit.route) },
-        onPersonalDataClick = { navController.navigate(ScreenNav.PersonalData.route) },
         onSecurityClick = { navController.navigate(ScreenNav.Security.route) },
         onLanguageClick = { navController.navigate(ScreenNav.LanguagePicker.route) },
-        onPushChanged = profileSettingViewModel::onPushEnabledChanged,
-        onEmailChanged = profileSettingViewModel::onEmailEnabledChanged,
+        onNotificationsClick = { openNotificationSettings(context) },
         onPrivacyChanged = profileSettingViewModel::onPrivacyChanged,
         onHelpClick = { navController.navigate(ScreenNav.Help.route) },
         onSignOutConfirm = profileSettingViewModel::signOut,
@@ -138,11 +135,9 @@ fun ProfileScreen(
     profile: UserProfile?,
     languageLabel: String,
     onEditClick: () -> Unit,
-    onPersonalDataClick: () -> Unit,
     onSecurityClick: () -> Unit,
     onLanguageClick: () -> Unit,
-    onPushChanged: (Boolean) -> Unit,
-    onEmailChanged: (Boolean) -> Unit,
+    onNotificationsClick: () -> Unit,
     onPrivacyChanged: (Boolean) -> Unit,
     onHelpClick: () -> Unit,
     onSignOutConfirm: () -> Unit,
@@ -177,13 +172,6 @@ fun ProfileScreen(
         GroupLabel(stringResource(R.string.profile_group_account))
         Group {
             NavRow(
-                icon = Icons.Default.Person,
-                title = stringResource(R.string.profile_setting_personal_data_title),
-                subtitle = stringResource(R.string.profile_setting_personal_data_subtitle),
-                onClick = onPersonalDataClick
-            )
-            RowDivider()
-            NavRow(
                 icon = Icons.Default.Shield,
                 title = stringResource(R.string.profile_setting_security_title),
                 subtitle = stringResource(R.string.profile_setting_security_subtitle),
@@ -200,18 +188,10 @@ fun ProfileScreen(
                 onClick = onLanguageClick
             )
             RowDivider()
-            SwitchRow(
+            NavRow(
                 icon = Icons.Default.Notifications,
-                title = stringResource(R.string.settings_push),
-                checked = profile?.pushEnabled ?: false,
-                onCheckedChange = onPushChanged
-            )
-            RowDivider()
-            SwitchRow(
-                icon = Icons.Default.Email,
-                title = stringResource(R.string.settings_email),
-                checked = profile?.emailEnabled ?: false,
-                onCheckedChange = onEmailChanged
+                title = stringResource(R.string.settings_notifications),
+                onClick = onNotificationsClick
             )
             RowDivider()
             SwitchRow(
@@ -546,16 +526,13 @@ private fun ProfileScreenPreview() {
     ProfileScreen(
         profile = UserProfile(
             name = "Максим",
-            userName = "art1xee",
-            pushEnabled = true
+            userName = "art1xee"
         ),
         languageLabel = "Русский",
         onEditClick = {},
-        onPersonalDataClick = {},
         onSecurityClick = {},
         onLanguageClick = {},
-        onPushChanged = {},
-        onEmailChanged = {},
+        onNotificationsClick = {},
         onPrivacyChanged = {},
         onHelpClick = {},
         onSignOutConfirm = {},

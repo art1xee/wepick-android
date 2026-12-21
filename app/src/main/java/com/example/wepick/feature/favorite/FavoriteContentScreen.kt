@@ -96,7 +96,11 @@ fun FavoriteRoute(
 
     // Ушли с экрана -> гасим событие, чтобы Snackbar не всплыл при возврате
     DisposableEffect(Unit) {
-        onDispose { favoriteVM.onUndoShown() }
+        onDispose {
+            favoriteVM.onUndoShown()
+            // Поиск не должен висеть при возврате на вкладку
+            favoriteVM.onQueryChange("")
+        }
     }
 
     FavoriteScreen(
@@ -133,7 +137,7 @@ fun FavoriteScreen(
                 .padding(16.dp)
         ) {
             PixelTitle(
-                text = stringResource(R.string.favorite_title),
+                text = stringResource(R.string.favorite_title).uppercase(),
                 singleLineAutoSize = true,
                 modifier = Modifier
                     .fillMaxWidth()

@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -213,11 +212,6 @@ fun MatchScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         MatchHeader(
-            counter = if (matchedItems.isNotEmpty()) {
-                (pagerState.currentPage + 1).coerceAtMost(matchedItems.size) to matchedItems.size
-            } else {
-                null
-            },
             onClose = { restart() }
         )
 
@@ -555,10 +549,9 @@ private fun MatchOverview(text: String, onExpand: () -> Unit) {
     )
 }
 
-// Шапка: крестик слева, заголовок по центру, счётчик "1/20" справа
+// Шапка: крестик слева, заголовок по центру (счётчик "1 ИЗ 20" внизу экрана)
 @Composable
 private fun MatchHeader(
-    counter: Pair<Int, Int>?,
     onClose: () -> Unit
 ) {
     Row(
@@ -586,28 +579,8 @@ private fun MatchHeader(
                 .weight(1f)
                 .semantics { heading() }
         )
-        // Справа зона не меньше 48dp, чтобы заголовок остался по центру
-        val counterDescription = counter?.let {
-            stringResource(R.string.match_counter_desc, it.first, it.second)
-        }
-        Box(
-            modifier = Modifier
-                .widthIn(min = 48.dp)
-                .clearAndSetSemantics {
-                    counterDescription?.let { contentDescription = it }
-                },
-            contentAlignment = Alignment.CenterEnd
-        ) {
-            if (counter != null) {
-                Text(
-                    text = "${counter.first}/${counter.second}",
-                    fontFamily = PressStart2P,
-                    fontSize = 9.sp,
-                    color = CardYellow,
-                    textAlign = TextAlign.End
-                )
-            }
-        }
+        // Справа пустая зона 48dp, чтобы заголовок остался по центру (счётчик есть внизу)
+        Spacer(Modifier.size(48.dp))
     }
 }
 

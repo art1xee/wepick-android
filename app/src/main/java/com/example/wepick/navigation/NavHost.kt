@@ -26,7 +26,6 @@ import com.example.wepick.feature.pick.PlayerViewModel
 import com.example.wepick.feature.pick.SummaryScreen
 import com.example.wepick.feature.profile.DeleteAccountScreen
 import com.example.wepick.feature.profile.HelpScreen
-import com.example.wepick.feature.profile.PersonalDataScreen
 import com.example.wepick.feature.profile.ProfileRoute
 import com.example.wepick.feature.profile.ProfileSettingViewModel
 import com.example.wepick.feature.profile.SecurityScreen
@@ -51,15 +50,6 @@ fun NavGraph(
     ) {
         composable(ScreenNav.Splash.route) {
             SplashScreen(navController, authViewModel)
-        }
-        composable(ScreenNav.PersonalData.route) {
-            PersonalDataScreen(
-                navController,
-                viewModel,
-                modifier = Modifier,
-                playerVM,
-                profileViewModel
-            )
         }
         composable(ScreenNav.LanguagePicker.route) {
             LanguageScreen(

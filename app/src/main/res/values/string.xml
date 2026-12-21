@@ -91,8 +91,6 @@
 
     <!--PROFILE SETTINGS -->
     <string name="profile_setting_label">Профіль</string>
-    <string name="profile_setting_personal_data_title">Особисті дані</string>
-    <string name="profile_setting_personal_data_subtitle">Ім\'я, фото, про себе</string>
     <string name="profile_setting_help_title">Допомога</string>
     <string name="profile_setting_change_password_title">Змінити пароль</string>
     <string name="profile_setting_change_password_subtitle">Змінить пароль вашого аккаунту</string>
@@ -198,7 +196,7 @@
     <string name="summary_years">РОКИ</string>
     <string name="summary_searching">ШУКАЄМО</string>
     <string name="summary_searching_hint">Це може тривати до хвилини</string>
-    <string name="summary_error">Не вдалося знайти тайтли. Перевір інтернет і спробуй знову.</string>
+    <string name="summary_error">Сервіс не відповів. Спробуй ще раз трохи пізніше.</string>
     <string name="summary_retry">СПРОБУВАТИ ЗНОВУ</string>
 
     <!-- LOADING -->
@@ -235,8 +233,7 @@
     <!-- SETTINGS -->
     <string name="settings_language">Оберіть мову:</string>
     <string name="settings_privacy">Приватний профіль</string>
-    <string name="settings_push">Push-сповіщення</string>
-    <string name="settings_email">Email-сповіщення</string>
+    <string name="settings_notifications">Сповіщення</string>
     <string name="language_screen_label">Мова</string>
 
     <!-- HELP SCREEN -->

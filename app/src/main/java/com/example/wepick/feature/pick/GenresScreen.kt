@@ -58,7 +58,7 @@ import com.example.wepick.data.model.ContentType
 import com.example.wepick.navigation.ScreenNav
 import com.example.wepick.ui.components.CustomMatchButton
 import com.example.wepick.ui.components.RetroCard
-import com.example.wepick.ui.components.SaveGenres
+import com.example.wepick.ui.components.DarkRetroButton
 import com.example.wepick.ui.components.ScreenHeader
 import com.example.wepick.ui.components.genreIconRes
 import com.example.wepick.ui.theme.AccentRed
@@ -365,13 +365,15 @@ fun GenresScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                 }
 
-                SaveGenres(
-                    navController = navController,
+                DarkRetroButton(
                     modifier = Modifier.fillMaxWidth(),
-                    route = "",
                     // Дизлайки необязательные, на шаге лайков нужен минимум 1 выбранный жанр.
                     enabled = dislikesStep || selectedCount >= 1,
-                    onNextClick = {
+                    // На шаге дизлайков "ДАЛЬШЕ", на шаге лайков "СОХРАНИТЬ"
+                    text = stringResource(
+                        if (dislikesStep) R.string.partner_next else R.string.genres_save_button
+                    ).uppercase(),
+                    onClick = {
                         if (dislikesStep) {
                             playerVM.currentStep = GenreStep.LIKES
                         } else {

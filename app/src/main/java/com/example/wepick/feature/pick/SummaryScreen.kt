@@ -66,14 +66,15 @@ import com.example.wepick.data.model.ContentType
 import com.example.wepick.domain.buildMatchPlan
 import com.example.wepick.domain.groupGenres
 import com.example.wepick.domain.tmdbLanguage
-import com.example.wepick.feature.auth.components.AuthErrorBanner
 import com.example.wepick.ui.components.DarkRetroButton
-import com.example.wepick.ui.components.FindContentButton
 import com.example.wepick.ui.components.PlayerAvatar
 import com.example.wepick.ui.components.ScreenHeader
 import com.example.wepick.ui.components.genreIconRes
+import com.example.wepick.ui.theme.AccentRed
 import com.example.wepick.ui.theme.CardYellow
 import com.example.wepick.ui.theme.DarkButtonPurple
+import com.example.wepick.ui.theme.ErrorBannerBg
+import com.example.wepick.ui.theme.ErrorBannerText
 import com.example.wepick.ui.theme.FieldBorder
 import com.example.wepick.ui.theme.FriendColor
 import com.example.wepick.ui.theme.LavenderText
@@ -381,15 +382,13 @@ fun SummaryScreen(
                     .padding(top = 12.dp)
             )
         } else {
-            FindContentButton(
-                navController = navController,
+            DarkRetroButton(
+                onClick = startMatching,
+                text = stringResource(R.string.summary_find_button, contentDisplayName).uppercase(),
+                enabled = matchState !is ContentUiState.Loading && selectedType != null,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 12.dp),
-                route = "",
-                text = stringResource(R.string.summary_find_button, contentDisplayName),
-                enabled = matchState !is ContentUiState.Loading && selectedType != null,
-                onNextClick = startMatching
+                    .padding(top = 12.dp)
             )
         }
         Spacer(Modifier.height(24.dp))
@@ -447,11 +446,26 @@ private fun SearchingIndicator(modifier: Modifier = Modifier) {
     }
 }
 
-// Плашка ошибки подбора: стиль ошибки входа, озвучивается сразу
+// Плашка ошибки подбора: тёмно-красная подложка с рамкой и светлый текст (контраст выше 4.5:1)
 @Composable
 private fun MatchErrorBanner(text: String, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-        AuthErrorBanner(text = text)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .background(ErrorBannerBg, RoundedCornerShape(11.dp))
+            .border(3.dp, AccentRed, RoundedCornerShape(11.dp))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            color = ErrorBannerText,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            fontFamily = Nunito,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
