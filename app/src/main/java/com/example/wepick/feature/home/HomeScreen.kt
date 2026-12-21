@@ -177,7 +177,7 @@ fun HomeScreen(
         }
 
         Image(
-            painter = painterResource(id = R.drawable.logo),
+            painter = painterResource(id = R.drawable.ic_logo),
             contentDescription = stringResource(R.string.home_logo_description),
             modifier = Modifier
                 .size(170.dp)
