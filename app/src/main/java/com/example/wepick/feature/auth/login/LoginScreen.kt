@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +35,7 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -57,6 +59,7 @@ import com.example.wepick.navigation.ScreenNav
 import com.example.wepick.ui.components.GoogleLoginButton
 import com.example.wepick.ui.components.LoginButton
 import com.example.wepick.ui.theme.AccentRed
+import com.example.wepick.ui.components.AnimatedLogo
 import com.example.wepick.ui.theme.Black
 import com.example.wepick.ui.theme.CardYellow
 import com.example.wepick.ui.theme.InkSoft
@@ -64,6 +67,11 @@ import com.example.wepick.ui.theme.Nunito
 import com.example.wepick.ui.theme.PressStart2P
 import com.example.wepick.ui.theme.White
 import com.example.wepick.util.REGEX_LIST
+
+// Высокий экран (dp): на нём логотип крупнее
+private const val TALL_SCREEN_DP = 700
+private val LOGO_WIDTH_TALL = 176.dp
+private val LOGO_WIDTH_SHORT = 120.dp
 
 @Composable
 fun LoginScreen(
@@ -75,6 +83,9 @@ fun LoginScreen(
 
     val authState by authViewModel.authState.observeAsState()
     val context = LocalContext.current
+    // Текст ошибки входа хранится тут и не пропадает по таймеру:
+    // уходит, когда пользователь правит поля или нажимает "Войти" снова
+    var loginError by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(authState) {
         Log.d("AuthDebug", "Текущее состояние: $authState")
@@ -96,7 +107,7 @@ fun LoginScreen(
 
             is AuthState.Error -> {
                 Log.e("AuthDebug", "ОШИБКА АВТОРИЗАЦИИ: ${state.message}")
-                playerVM.showLockedError(state.message.asString(context))
+                loginError = state.message.asString(context)
                 authViewModel.consumeError()
             }
 
@@ -129,6 +140,11 @@ fun LoginScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
+        // На низких экранах (альбом, маленький телефон) логотип меньше
+        AnimatedLogo(
+            width = if (LocalConfiguration.current.screenHeightDp >= TALL_SCREEN_DP) LOGO_WIDTH_TALL else LOGO_WIDTH_SHORT
+        )
+        Spacer(Modifier.height(16.dp))
 
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -176,6 +192,7 @@ fun LoginScreen(
                     value = email,
                     onValueChanged = {
                         email = it
+                        loginError = null
                         if (emailError) emailError = false
                     },
                     text = stringResource(R.string.login_email_label),
@@ -199,6 +216,7 @@ fun LoginScreen(
                     value = password,
                     onValueChanged = {
                         password = it
+                        loginError = null
                         if (passwordError) passwordError = false
                     },
                     text = stringResource(R.string.login_password_label),
@@ -219,8 +237,8 @@ fun LoginScreen(
                     navController = navController
                 )
 
-                if (playerVM.errorMessage != null) {
-                    AuthErrorBanner(playerVM.errorMessage ?: "")
+                loginError?.let { message ->
+                    AuthErrorBanner(message)
                     Spacer(modifier.height(8.dp))
                 }
 
@@ -238,6 +256,7 @@ fun LoginScreen(
                     email = email,
                     password = password,
                     onClick = {
+                        loginError = null
                         if (isEmailValid && isPasswordValid) {
                             authViewModel.login(email, password)
                         } else {

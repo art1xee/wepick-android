@@ -52,6 +52,7 @@ import com.example.wepick.domain.genreNames
 import com.example.wepick.domain.localizedGenres
 import com.example.wepick.domain.pickGenres
 import com.example.wepick.navigation.ScreenNav
+import com.example.wepick.navigation.exitPick
 import com.example.wepick.ui.components.DarkRetroButton
 import com.example.wepick.ui.components.PlayerAvatar
 import com.example.wepick.ui.components.ScreenHeader
@@ -92,6 +93,7 @@ fun CharacterPickerRoute(
     navController: NavController,
     viewModel: MainViewModel,
     playerVM: PlayerViewModel,
+    contentVM: ContentViewModel,
 ) {
     // Выбор переживает поворот экрана
     var selectedCharId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -118,6 +120,11 @@ fun CharacterPickerRoute(
             }
         },
         onBack = { navController.popBackStack() },
+        onClose = {
+            navController.exitPick(ScreenNav.CharacterPicker.route) {
+                viewModel.resetAll(playerViewModel = playerVM, contentViewModel = contentVM)
+            }
+        },
     )
 }
 
@@ -131,6 +138,7 @@ fun CharacterPickerScreen(
     onNext: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onClose: (() -> Unit)? = null,
 ) {
     val selectedChar = characters.find { it.id == selectedCharId }
 
@@ -148,6 +156,7 @@ fun CharacterPickerScreen(
             ScreenHeader(
                 title = stringResource(R.string.character_picker_title),
                 onBack = onBack,
+                onClose = onClose,
                 modifier = Modifier.padding(bottom = 16.dp)
             )
 

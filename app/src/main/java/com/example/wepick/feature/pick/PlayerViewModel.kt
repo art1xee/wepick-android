@@ -160,6 +160,9 @@ class PlayerViewModel(
         _selectedLikesFriend.clear()
         _selectedDislikesFriend.clear()
         isPlayerSwitching = false
+        // У нового аккаунта профиль создаётся уже после входа, а подписка на вход
+        // сработала раньше: имя пустое. Подгружаем его перед подбором
+        if (userName.isBlank()) loadUserProfile()
     }
 
     // Error (заблокированное действие)

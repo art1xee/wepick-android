@@ -1,7 +1,10 @@
 package com.example.wepick.feature.auth.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +31,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -41,6 +47,8 @@ import com.example.wepick.R
 import com.example.wepick.navigation.ScreenNav
 import com.example.wepick.ui.theme.AccentRed
 import com.example.wepick.ui.theme.Black
+import com.example.wepick.ui.theme.ErrorBannerBg
+import com.example.wepick.ui.theme.ErrorBannerText
 import com.example.wepick.ui.theme.FieldBeige
 import com.example.wepick.ui.theme.FieldBorder
 import com.example.wepick.ui.theme.InkSoft
@@ -51,18 +59,27 @@ import com.example.wepick.ui.theme.TextTeal
 // Shared style for a screen-level auth error (e.g. Firebase sign-in/sign-up failures),
 // as opposed to a single field's inline validation error.
 @Composable
-fun AuthErrorBanner(text: String) {
-    Text(
-        text = text,
-        color = AccentRed,
-        fontSize = 12.sp,
-        fontWeight = FontWeight.Bold,
-        fontFamily = Nunito,
-        textAlign = TextAlign.Center,
-        modifier = Modifier
+fun AuthErrorBanner(text: String, modifier: Modifier = Modifier) {
+    // Тёмная плашка с красной рамкой: читается и на жёлтой карточке, и на тёмном фоне
+    val shape = RoundedCornerShape(11.dp)
+    Box(
+        modifier = modifier
             .fillMaxWidth()
-            .padding(top = 4.dp)
-    )
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .background(ErrorBannerBg, shape)
+            .border(3.dp, AccentRed, shape)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            color = ErrorBannerText,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            fontFamily = Nunito,
+            textAlign = TextAlign.Center
+        )
+    }
 }
 
 @Composable

@@ -46,6 +46,8 @@ fun ActionConfirmDialog(
     text: String,
     confirmText: String,
     isDestructive: Boolean = false,
+    // Текст левой кнопки: по умолчанию "Отмена", можно заменить (например, "Остаться")
+    dismissText: String = stringResource(R.string.profile_setting_cancel),
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -76,7 +78,7 @@ fun ActionConfirmDialog(
         dismissButton = {
             TextButton(onClick = onDismiss) {
                 Text(
-                    text = stringResource(R.string.profile_setting_cancel),
+                    text = dismissText,
                     color = Color.Gray
                 )
             }

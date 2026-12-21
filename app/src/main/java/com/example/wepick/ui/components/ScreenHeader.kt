@@ -24,6 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.wepick.R
+import com.example.wepick.ui.theme.CardYellow
 import com.example.wepick.ui.theme.DarkButtonPurple
 import com.example.wepick.ui.theme.FieldBeige
 import com.example.wepick.ui.theme.FieldBorder
@@ -34,7 +35,8 @@ import com.example.wepick.ui.theme.FieldBorder
 fun ScreenHeader(
     title: String,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClose: (() -> Unit)? = null // если задан, справа крестик выхода
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -71,8 +73,25 @@ fun ScreenHeader(
                 .weight(1f)
                 .semantics { heading() }
         )
-        // Ширина как у кнопки (48dp), чтобы заголовок остался по центру
-        Spacer(Modifier.size(48.dp))
+        if (onClose != null) {
+            // Крестик "выйти из подбора": зона 48dp, как слева, заголовок остаётся по центру
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clickable(role = Role.Button, onClick = onClose),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_close),
+                    contentDescription = stringResource(R.string.match_close),
+                    tint = CardYellow,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        } else {
+            // Ширина как у кнопки (48dp), чтобы заголовок остался по центру
+            Spacer(Modifier.size(48.dp))
+        }
     }
 }
 

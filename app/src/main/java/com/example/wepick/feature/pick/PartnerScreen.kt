@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -40,15 +42,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.wepick.R
-import com.example.wepick.feature.auth.components.FormTextFields
 import com.example.wepick.navigation.ScreenNav
+import com.example.wepick.navigation.exitPick
 import com.example.wepick.ui.components.DarkRetroButton
+import com.example.wepick.ui.components.DarkTextField
 import com.example.wepick.ui.components.ScreenHeader
+import com.example.wepick.ui.components.avatarLetter
 import com.example.wepick.ui.components.hardShadow
 import com.example.wepick.ui.theme.Black
 import com.example.wepick.ui.theme.CardYellow
 import com.example.wepick.ui.theme.DarkButtonPurple
-import com.example.wepick.ui.theme.InkSoft
 import com.example.wepick.ui.theme.LavenderText
 import com.example.wepick.ui.theme.Nunito
 import com.example.wepick.ui.theme.PressStart2P
@@ -61,6 +64,7 @@ private val SEGMENT_HEIGHT = 56.dp
 private val SEGMENT_CORNER = 14.dp
 private val SEGMENT_SHADOW_OFFSET = 4.dp
 private const val SEGMENT_INACTIVE_ALPHA = 0.7f // невыбранный сегмент чуть бледнее
+private val FRIEND_CARD_CORNER = 18.dp
 
 // Route: берёт ViewModel и отвечает за навигацию, весь вид живёт в PartnerScreen
 @Composable
@@ -68,6 +72,7 @@ fun PartnerRoute(
     navController: NavController,
     viewModel: MainViewModel,
     playerVM: PlayerViewModel,
+    contentVM: ContentViewModel,
 ) {
     PartnerScreen(
         partnerType = viewModel.partnerType,
@@ -90,6 +95,11 @@ fun PartnerRoute(
             }
         },
         onBack = { navController.popBackStack() },
+        onClose = {
+            navController.exitPick(ScreenNav.Partner.route) {
+                viewModel.resetAll(playerViewModel = playerVM, contentViewModel = contentVM)
+            }
+        },
     )
 }
 
@@ -103,6 +113,7 @@ fun PartnerScreen(
     onCharacterNext: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onClose: (() -> Unit)? = null,
 ) {
     // Введённое имя переживает поворот экрана
     var friendName by rememberSaveable { mutableStateOf(initialFriendName) }
@@ -125,6 +136,7 @@ fun PartnerScreen(
             ScreenHeader(
                 title = stringResource(R.string.partner_title),
                 onBack = onBack,
+                onClose = onClose,
                 modifier = Modifier.padding(bottom = 16.dp)
             )
 
@@ -151,29 +163,10 @@ fun PartnerScreen(
 
             Column(modifier = Modifier.padding(top = 24.dp)) {
                 when {
-                    isFriend -> FormTextFields(
-                        value = friendName,
-                        onValueChanged = { friendName = it.take(PlayerViewModel.MAX_FRIEND_NAME) },
-                        text = stringResource(R.string.partner_friend_name),
-                        textField = stringResource(R.string.partner_friend_name_hint),
-                        singleLine = true,
-                        supportingText = {
-                            Text(
-                                text = "${friendName.length}/${PlayerViewModel.MAX_FRIEND_NAME}",
-                                fontFamily = Nunito,
-                                fontWeight = FontWeight.Bold,
-                                color = InkSoft,
-                                modifier = Modifier.fillMaxWidth(),
-                                textAlign = TextAlign.End
-                            )
-                        },
-                        keyboardOptions = KeyboardOptions(
-                            capitalization = KeyboardCapitalization.Words,
-                            imeAction = ImeAction.Done
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onDone = { if (canGoNextFriend) onFriendNext(friendName) }
-                        )
+                    isFriend -> FriendCard(
+                        friendName = friendName,
+                        onNameChange = { friendName = it.take(PlayerViewModel.MAX_FRIEND_NAME) },
+                        onDone = { if (canGoNextFriend) onFriendNext(friendName) }
                     )
 
                     isCharacter -> HintText(stringResource(R.string.partner_character_hint))
@@ -205,6 +198,75 @@ fun PartnerScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 12.dp)
+        )
+    }
+}
+
+// Тёмная карточка друга: аватарка с буквой, приглашение и поле имени
+@Composable
+private fun FriendCard(
+    friendName: String,
+    onNameChange: (String) -> Unit,
+    onDone: () -> Unit,
+) {
+    val shape = RoundedCornerShape(FRIEND_CARD_CORNER)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .hardShadow(offset = SEGMENT_SHADOW_OFFSET, corner = FRIEND_CARD_CORNER)
+            .background(DarkButtonPurple, shape)
+            .border(2.dp, Black, shape)
+            .padding(horizontal = 16.dp, vertical = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Жёлтый круг с первой буквой имени (пустое имя -> "?")
+        Box(
+            modifier = Modifier
+                .size(72.dp)
+                .background(CardYellow, CircleShape)
+                .border(2.dp, Black, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = avatarLetter(friendName),
+                fontFamily = PressStart2P,
+                fontSize = 24.sp,
+                color = DarkButtonPurple
+            )
+        }
+        Text(
+            text = stringResource(R.string.partner_friend_prompt),
+            fontFamily = Nunito,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 16.sp,
+            color = White,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 16.dp, bottom = 20.dp)
+        )
+        DarkTextField(
+            modifier = Modifier.fillMaxWidth(),
+            value = friendName,
+            onValueChange = onNameChange,
+            label = stringResource(R.string.partner_friend_name),
+            placeholder = stringResource(R.string.partner_friend_name_hint),
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Words,
+                imeAction = ImeAction.Done
+            ),
+            keyboardActions = KeyboardActions(onDone = { onDone() }),
+            // Без подписи на поле: иначе автозаполнение съедает быстро набранные буквы
+            describeField = false,
+            supporting = {
+                Text(
+                    text = "${friendName.length}/${PlayerViewModel.MAX_FRIEND_NAME}",
+                    fontFamily = Nunito,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
+                    color = LavenderText,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.End
+                )
+            }
         )
     }
 }

@@ -56,6 +56,7 @@ import com.example.wepick.R
 import com.example.wepick.data.local.GenresData
 import com.example.wepick.data.model.ContentType
 import com.example.wepick.navigation.ScreenNav
+import com.example.wepick.navigation.exitPick
 import com.example.wepick.ui.components.CustomMatchButton
 import com.example.wepick.ui.components.RetroCard
 import com.example.wepick.ui.components.DarkRetroButton
@@ -82,6 +83,7 @@ fun GenresScreen(
     navController: NavController,
     viewModel: MainViewModel,
     playerVM: PlayerViewModel,
+    contentVM: ContentViewModel,
     modifier: Modifier
 ) {
     val local = LocalConfiguration.current.locales[0]
@@ -137,6 +139,11 @@ fun GenresScreen(
                     navController.popBackStack()
                 } else {
                     playerVM.prevStep()
+                }
+            },
+            onClose = {
+                navController.exitPick(ScreenNav.Genres.route) {
+                    viewModel.resetAll(playerViewModel = playerVM, contentViewModel = contentVM)
                 }
             },
             modifier = Modifier.padding(bottom = 12.dp)

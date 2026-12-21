@@ -75,7 +75,8 @@ import com.example.wepick.data.model.ContentItem
 import com.example.wepick.data.model.ContentType
 import com.example.wepick.domain.buildMatchPlan
 import com.example.wepick.feature.favorite.FavoriteViewModel
-import com.example.wepick.navigation.ScreenNav
+import com.example.wepick.feature.profile.components.ActionConfirmDialog
+import com.example.wepick.navigation.exitToHome
 import com.example.wepick.ui.components.DarkRetroButton
 import com.example.wepick.ui.components.PixelTitle
 import com.example.wepick.ui.components.typeColor
@@ -97,16 +98,22 @@ import java.util.Locale
 
 // Ниже этой высоты экрана (dp) места мало: прокручивается весь экран, постер фиксированной высоты
 private const val COMPACT_SCREEN_HEIGHT_DP = 700
+
 // Крупнее этого масштаба шрифта текст не влезает: тоже compact
 private const val COMPACT_FONT_SCALE = 1.3f
+
 // Постер в compact: фиксированная высота вместо weight (в прокрутке weight не работает)
 private val CompactPosterHeight = 220.dp
+
 // Минимальная высота постера в обычном режиме, чтобы его не сжало длинным текстом
 private val MinPosterHeight = 180.dp
+
 // Место под пустое состояние в compact (вместо weight)
 private val CompactEmptyHeight = 160.dp
+
 // Расстояние между карточками при свайпе
 private val PageSpacing = 16.dp
+
 // Доля высоты постера под раскрытое описание: сверху остаётся полоска постера
 private const val OVERVIEW_PANEL_HEIGHT_FRACTION = 0.9f
 
@@ -126,10 +133,11 @@ fun MatchScreen(
     // animateScrollToPage - suspend-функция, её нельзя вызвать из onClick напрямую:
     // запускаем в корутине из rememberCoroutineScope (живёт, пока жив экран)
     val scope = rememberCoroutineScope()
-    // Ключ "mediaType-id" тайтла с раскрытым описанием (null - все свёрнуты);
+    // Ключ "mediaType-id" тайтла с раскрытым описанием (null - все свёрнуты); 
     // на уровне экрана, чтобы BackHandler мог его сбросить
     var expandedKey by rememberSaveable { mutableStateOf<String?>(null) }
-    val currentKey = matchedItems.getOrNull(pagerState.currentPage)?.let { "${it.mediaType}-${it.id}" }
+    val currentKey =
+        matchedItems.getOrNull(pagerState.currentPage)?.let { "${it.mediaType}-${it.id}" }
     // Ушли на другую страницу (или список сменился): описание сворачиваем
     LaunchedEffect(currentKey) {
         if (expandedKey != null && expandedKey != currentKey) expandedKey = null
@@ -139,7 +147,8 @@ fun MatchScreen(
     val context = LocalContext.current
     // Низкий экран (альбом, маленький телефон) или крупный шрифт: места мало, прокручивается весь экран
     val configuration = LocalConfiguration.current
-    val compact = configuration.screenHeightDp < COMPACT_SCREEN_HEIGHT_DP || configuration.fontScale > COMPACT_FONT_SCALE
+    val compact =
+        configuration.screenHeightDp < COMPACT_SCREEN_HEIGHT_DP || configuration.fontScale > COMPACT_FONT_SCALE
     // Уходим с экрана: уходящий Match живёт до конца анимации NavHost,
     // за это время не рисуем "Ничего не найдено"
     var leaving by remember { mutableStateOf(false) }
@@ -148,14 +157,27 @@ fun MatchScreen(
     val restart = restart@{
         if (leaving) return@restart // защита от двойного тапа
         leaving = true
-        navController.navigate(ScreenNav.Home.route) {
-            popUpTo(ScreenNav.Home.route) {
-                inclusive = true
-            }
-        }
+        navController.exitToHome()
         viewModel.resetAll(
             playerViewModel = playerVM,
             contentViewModel = contentVM
+        )
+    }
+
+    // Диалог "Выйти из подбора?": крестик и "Начать сначала" сначала спрашивают
+    var showExitDialog by rememberSaveable { mutableStateOf(false) }
+    if (showExitDialog) {
+        ActionConfirmDialog(
+            title = stringResource(R.string.match_exit_title),
+            text = stringResource(R.string.match_exit_text),
+            confirmText = stringResource(R.string.match_exit_confirm),
+            dismissText = stringResource(R.string.match_exit_stay),
+            isDestructive = true,
+            onConfirm = {
+                showExitDialog = false
+                restart()
+            },
+            onDismiss = { showExitDialog = false }
         )
     }
 
@@ -212,7 +234,7 @@ fun MatchScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         MatchHeader(
-            onClose = { restart() }
+            onClose = { showExitDialog = true }
         )
 
         Spacer(Modifier.height(12.dp))
@@ -232,11 +254,15 @@ fun MatchScreen(
                 modifier = if (compact) {
                     Modifier.fillMaxWidth()
                 } else {
-                    Modifier.fillMaxWidth().weight(1f)
+                    Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
                 },
                 pageSpacing = PageSpacing,
                 // Ключ страницы: состояние соседних страниц не смешивается
-                key = { index -> matchedItems.getOrNull(index)?.let { "${it.mediaType}-${it.id}" } ?: index }
+                key = { index ->
+                    matchedItems.getOrNull(index)?.let { "${it.mediaType}-${it.id}" } ?: index
+                }
             ) { page ->
                 val item = matchedItems.getOrNull(page)
                 if (item != null) {
@@ -318,7 +344,11 @@ fun MatchScreen(
             }
 
             DarkRetroButton(
-                text = pluralStringResource(R.plurals.match_more, Paging.BATCH_SIZE, Paging.BATCH_SIZE),
+                text = pluralStringResource(
+                    R.plurals.match_more,
+                    Paging.BATCH_SIZE,
+                    Paging.BATCH_SIZE
+                ),
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
                     expandedKey = null
@@ -360,7 +390,7 @@ fun MatchScreen(
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .heightIn(min = 48.dp)
-                .clickable(role = Role.Button, onClick = { restart() })
+                .clickable(role = Role.Button, onClick = { showExitDialog = true })
                 .padding(horizontal = 16.dp, vertical = 12.dp)
         )
         Spacer(Modifier.height(8.dp))
@@ -397,7 +427,9 @@ private fun MatchCard(
                 .clipToBounds()
                 .then(
                     if (compact) Modifier.height(CompactPosterHeight)
-                    else Modifier.weight(1f).heightIn(min = MinPosterHeight)
+                    else Modifier
+                        .weight(1f)
+                        .heightIn(min = MinPosterHeight)
                 )
         ) {
             // Фон: тот же постер, обрезанный по области, размытый (на API < 31 blur не работает) и затемнённый

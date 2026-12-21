@@ -1,6 +1,7 @@
 package com.example.wepick.data.repository
 
 import android.net.Uri
+import android.util.Log
 import androidx.core.net.toUri
 import com.example.wepick.data.model.ContentItem
 import com.example.wepick.data.model.Friend
@@ -9,15 +10,24 @@ import com.example.wepick.data.model.UserProfile
 import com.example.wepick.domain.repository.UserRepository
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.auth.auth
+import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.storage.FirebaseStorage
+import com.google.firebase.storage.StorageException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
+
+// Для удаления аккаунта нужен свежий вход: ViewModel по этому типу покажет понятный текст
+class RecentLoginRequiredException(cause: Throwable) : Exception(cause)
+
+// Firebase считает вход "свежим" около 5 минут; берём 4 минуты с запасом
+private const val RECENT_LOGIN_LIMIT_MS = 4 * 60 * 1000L
 
 class FirebaseUserRepository(
     private val auth: FirebaseAuth = Firebase.auth,
@@ -113,10 +123,63 @@ class FirebaseUserRepository(
         }
     }
 
-    override suspend fun deleteAccount(): Result<Unit> = runCatching {
+    // Порядок: проверка свежести входа -> подколлекции -> фото -> профиль -> аккаунт Auth.
+    // Если вход старый, Firebase откажет в user.delete(), а данные к тому моменту уже
+    // были бы стёрты. Поэтому свежесть проверяем ДО удаления любых данных.
+    override suspend fun deleteAccount(): Result<Unit> = try {
         val user = auth.currentUser ?: throw IllegalStateException("User don`t exist")
-        db.collection("users").document(user.uid).delete().await()
+
+        // Время последнего входа; нет данных -> считаем вход старым
+        val lastSignIn = user.metadata?.lastSignInTimestamp ?: 0L
+        if (System.currentTimeMillis() - lastSignIn > RECENT_LOGIN_LIMIT_MS) {
+            throw RecentLoginRequiredException(IllegalStateException("Last sign-in is too old"))
+        }
+
+        val userDoc = db.collection("users").document(user.uid)
+
+        // Права на friends / friendRequests могут не пускать: логируем и идём дальше
+        for (name in listOf("favorites", "friends", "friendRequests")) {
+            try {
+                deleteCollection(userDoc.collection(name))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("DELETE_ACC", "Не удалось очистить $name", e)
+            }
+        }
+
+        // Фото могло не загружаться: "файла нет" - не ошибка
+        try {
+            storage.reference.child("profile_images/${user.uid}.jpg").delete().await()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: StorageException) {
+            if (e.errorCode != StorageException.ERROR_OBJECT_NOT_FOUND) throw e
+        }
+
+        userDoc.delete().await()
         user.delete().await()
+        Result.success(Unit)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: RecentLoginRequiredException) {
+        // Наша проверка свежести входа: ничего не удалено
+        Result.failure(e)
+    } catch (e: FirebaseAuthRecentLoginRequiredException) {
+        // Запасной случай: Firebase сам попросил войти заново
+        Result.failure(RecentLoginRequiredException(e))
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    // Удаляет все документы коллекции пачками: в одном batch не больше 500 операций
+    private suspend fun deleteCollection(collection: CollectionReference) {
+        val docs = collection.get().await().documents
+        docs.chunked(500).forEach { chunk ->
+            val batch = db.batch()
+            chunk.forEach { batch.delete(it.reference) }
+            batch.commit().await()
+        }
     }
 
     override suspend fun setPrivacy(isPrivacy: Boolean): Result<Unit> {

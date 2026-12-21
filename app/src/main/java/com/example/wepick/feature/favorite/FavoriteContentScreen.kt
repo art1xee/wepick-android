@@ -38,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -130,6 +131,9 @@ fun FavoriteScreen(
     onUndoShown: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Клавиатура поиска закрывает низ экрана, где появляется плашка UNDO.
+    // При удалении снимаем фокус с поля: клавиатура прячется, плашка видна
+    val focusManager = LocalFocusManager.current
     Box(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -217,7 +221,10 @@ fun FavoriteScreen(
                             FavoriteItemCard(
                                 item = item,
                                 expanded = state.isExpanded(item),
-                                onToggle = { onToggle(item) },
+                                onToggle = {
+                                    focusManager.clearFocus()
+                                    onToggle(item)
+                                },
                                 onClick = { onToggleExpanded(item) },
                                 // Плавное исчезновение, подъезд соседей и появление при "ОТМЕНИТЬ"
                                 modifier = Modifier.animateItem()

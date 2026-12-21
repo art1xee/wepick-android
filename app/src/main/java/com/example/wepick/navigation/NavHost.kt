@@ -112,15 +112,15 @@ fun NavGraph(
 
         }
         composable(ScreenNav.Partner.route) {
-            PartnerRoute(navController, viewModel, playerVM)
+            PartnerRoute(navController, viewModel, playerVM, contentVM)
         }
 
         composable(ScreenNav.CharacterPicker.route) {
-            CharacterPickerRoute(navController, viewModel, playerVM)
+            CharacterPickerRoute(navController, viewModel, playerVM, contentVM)
         }
 
         composable(ScreenNav.Genres.route) {
-            GenresScreen(navController, viewModel, playerVM, modifier = Modifier)
+            GenresScreen(navController, viewModel, playerVM, contentVM, modifier = Modifier)
         }
         composable(ScreenNav.Summary.route) {
             SummaryScreen(navController, viewModel, modifier = Modifier, playerVM, contentVM)

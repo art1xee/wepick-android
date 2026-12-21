@@ -66,15 +66,15 @@ import com.example.wepick.data.model.ContentType
 import com.example.wepick.domain.buildMatchPlan
 import com.example.wepick.domain.groupGenres
 import com.example.wepick.domain.tmdbLanguage
+import com.example.wepick.feature.auth.components.AuthErrorBanner
+import com.example.wepick.navigation.ScreenNav
+import com.example.wepick.navigation.exitPick
 import com.example.wepick.ui.components.DarkRetroButton
 import com.example.wepick.ui.components.PlayerAvatar
 import com.example.wepick.ui.components.ScreenHeader
 import com.example.wepick.ui.components.genreIconRes
-import com.example.wepick.ui.theme.AccentRed
 import com.example.wepick.ui.theme.CardYellow
 import com.example.wepick.ui.theme.DarkButtonPurple
-import com.example.wepick.ui.theme.ErrorBannerBg
-import com.example.wepick.ui.theme.ErrorBannerText
 import com.example.wepick.ui.theme.FieldBorder
 import com.example.wepick.ui.theme.FriendColor
 import com.example.wepick.ui.theme.LavenderText
@@ -149,6 +149,12 @@ fun SummaryScreen(
             ScreenHeader(
                 title = stringResource(R.string.summary_screen_title),
                 onBack = goBack,
+                onClose = {
+                    // resetAll отменяет идущий поиск (resetItems -> cancelMatching)
+                    navController.exitPick(ScreenNav.Summary.route) {
+                        viewModel.resetAll(playerViewModel = playerVM, contentViewModel = contentVM)
+                    }
+                },
                 modifier = Modifier.padding(bottom = 12.dp)
             )
 
@@ -366,7 +372,7 @@ fun SummaryScreen(
             SearchingIndicator(modifier = Modifier.padding(top = 12.dp))
         }
         AnimatedVisibility(visible = matchState is ContentUiState.Error) {
-            MatchErrorBanner(
+            AuthErrorBanner(
                 text = stringResource(R.string.summary_error),
                 modifier = Modifier.padding(top = 12.dp)
             )
@@ -446,29 +452,6 @@ private fun SearchingIndicator(modifier: Modifier = Modifier) {
     }
 }
 
-// Плашка ошибки подбора: тёмно-красная подложка с рамкой и светлый текст (контраст выше 4.5:1)
-@Composable
-private fun MatchErrorBanner(text: String, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .semantics { liveRegion = LiveRegionMode.Polite }
-            .background(ErrorBannerBg, RoundedCornerShape(11.dp))
-            .border(3.dp, AccentRed, RoundedCornerShape(11.dp))
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = text,
-            color = ErrorBannerText,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            fontFamily = Nunito,
-            textAlign = TextAlign.Center
-        )
-    }
-}
-
 @Preview(showBackground = true, backgroundColor = 0xFF3A1F6B)
 @Composable
 private fun SearchingIndicatorPreview() {
@@ -478,7 +461,7 @@ private fun SearchingIndicatorPreview() {
 @Preview(showBackground = true, backgroundColor = 0xFF3A1F6B)
 @Composable
 private fun MatchErrorBannerPreview() {
-    MatchErrorBanner(text = stringResource(R.string.summary_error))
+    AuthErrorBanner(text = stringResource(R.string.summary_error))
 }
 
 // Плашка "СМОТРИМ: ФИЛЬМЫ": тёмный фон, рамка, жёлтый текст

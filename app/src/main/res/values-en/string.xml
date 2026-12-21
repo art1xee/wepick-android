@@ -50,9 +50,9 @@
     <string name="profile_setup_title">PROFILE SETUP</string>
     <string name="profile_setup_subtitle">Almost there! Let’s complete your profile.</string>
     <string name="profile_setup_load_photo">Upload your photo (optional)</string>
-    <string name="profile_setup_display_name_label">Display Name:</string>
+    <string name="profile_setup_display_name_label">Display Name</string>
     <string name="profile_setup_display_name_example">Enter your Name</string>
-    <string name="profile_setup_display_username_label">Username:</string>
+    <string name="profile_setup_display_username_label">Username</string>
     <string name="profile_setup_display_username_example">Enter your username</string>
     <string name="profile_setup_display_email_label">Email (This email will be linked to your profile)</string>
     <string name="profile_setup_save_profile_button">Create Profile</string>
@@ -102,9 +102,15 @@
     <string name="profile_setting_delete_account">Delete account</string>
     <string name="profile_setting_delete_account_alert">This action is irreversible. All your data will be permanently deleted. Are you absolutely sure?</string>
     <string name="profile_setting_delete_account_confirm">Delete</string>
+    <string name="delete_account_relogin">To delete your account, sign in again first</string>
+    <string name="delete_account_relogin_action">Sign out and sign in again</string>
     <string name="profile_setting_sign_out">Sign Out</string>
     <string name="profile_setting_sign_out_alert">Are you sure you want to sign out?</string>
     <string name="profile_setting_sign_out_confirm">Sign Out</string>
+    <string name="match_exit_title">Leave the pick?</string>
+    <string name="match_exit_text">The titles found will be lost. Your favorites stay saved.</string>
+    <string name="match_exit_confirm">Leave</string>
+    <string name="match_exit_stay">Stay</string>
     <string name="profile_setting_cancel">Cancel</string>
     <string name="profile_group_account">ACCOUNT</string>
     <string name="profile_group_app">APP</string>
@@ -150,6 +156,8 @@
     <string name="partner_choose_button">CHOOSE CHARACTER</string>
     <string name="partner_friend_name">Friend\'s name</string>
     <string name="partner_friend_name_hint">Enter a name</string>
+    <string name="partner_friend_prompt">Pass the phone to your friend so they can enter their name</string>
+    <string name="profile_setup_username_free">Username is available</string>
 
     <!-- GENRES -->
     <string name="genres_screen_title">GENRES</string>
@@ -234,23 +242,20 @@
     <string name="language_screen_label">Language</string>
 
     <!-- HELP SCREEN -->
-    <string name="help_center_label">Help Center</string>
-    <string name="help_faq_title">Frequently Asked Questions</string>
     <string name="help_faq_q1">How does picking content together work?</string>
-    <string name="help_faq_a1">Choose a content type, pick a partner (a friend or a popular character), select the genres you like and dislike, and WePick finds something you\'ll both enjoy.</string>
-    <string name="help_faq_q2">What\'s the difference between \"Friend\" and \"Popular character\"?</string>
-    <string name="help_faq_a2">With Friend, you pass the device to a real person and pick together. With Popular character, your taste is compared against a preset character profile instead.</string>
+    <string name="help_faq_a1">Choose a content type, pick a partner (a friend or a character), select the genres you like and dislike, and WePick finds something you\'ll both enjoy.</string>
+    <string name="help_faq_q2">What\'s the difference between \"Friend\" and \"Character\"?</string>
+    <string name="help_faq_a2">With Friend, you pass the device to a real person and pick together. With Character, your taste is compared against a preset character profile instead.</string>
     <string name="help_faq_q3">What if no match is found?</string>
     <string name="help_faq_a3">Try widening your genre choices or restarting the search — narrower preferences leave fewer overlapping results.</string>
     <string name="help_faq_q4">How do I change the app language?</string>
-    <string name="help_faq_a4">Go to App Settings → Language and pick English, Russian, or Ukrainian.</string>
+    <string name="help_faq_a4">Open Profile and tap \"Language\".</string>
     <string name="help_faq_q5">What happens when I delete my account?</string>
     <string name="help_faq_a5">Your profile and all associated data are permanently removed from our database — this cannot be undone.</string>
     <string name="help_faq_q6">How can I report a bug or suggest a feature?</string>
     <string name="help_faq_a6">Email us at the address below — we read every message.</string>
-    <string name="help_contact_title">Contact us</string>
     <string name="help_contact_button">Email support</string>
-    <string name="help_contact_email" translatable="false">support@wepick.app</string>
+    <string name="help_contact_email" translatable="false">wepick.support@gmail.com</string>
 
     <!-- HOME -->
     <string name="home_greeting">HELLO,</string>
@@ -262,6 +267,8 @@
     <string name="home_character_of_day">CHARACTER OF THE DAY</string>
     <string name="home_watch_with">Watch with %1$s</string>
     <string name="favorite_title">Favorites</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_profile">Profile</string>
     <string name="favorite_add">Add to favorites</string>
     <string name="favorite_remove">Remove from favorites</string>
     <string name="favorite_state_on">In favorites</string>
@@ -298,4 +305,16 @@
     <string name="favorite_sort_year_old">Oldest year first</string>
     <string name="favorite_sort_rating_high">Highest rating first</string>
     <string name="favorite_sort_rating_low">Lowest rating first</string>
+    <string name="language_group_label">APP LANGUAGE</string>
+    <string name="language_hint">The language changes right away. Movie and series titles and descriptions will also come in the chosen language.</string>
+    <string name="help_group_faq">FAQ</string>
+    <string name="help_group_contact">CONTACT</string>
+    <string name="help_group_about">ABOUT</string>
+    <string name="help_privacy_policy">Privacy policy</string>
+    <string name="help_version">WePick! %1$s</string>
+    <string name="help_faq_expanded">Expanded</string>
+    <string name="help_faq_collapsed">Collapsed</string>
+    <string name="checking_progress">Checking</string>
+    <string name="help_no_app">No app found to open this</string>
+    <string name="logo_replay_label">Replay animation</string>
 </resources>

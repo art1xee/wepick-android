@@ -33,3 +33,6 @@ object Paging {
 }
 
 const val REGEX_LIST = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[a-z]{2,}$"
+
+// Политика конфиденциальности (открывается из экрана "Помощь")
+const val PRIVACY_POLICY_URL = "https://github.com/art1xee/wepick-android/blob/master/PRIVACY.md"

@@ -50,6 +50,7 @@ import com.example.wepick.feature.auth.components.EmailTextField
 import com.example.wepick.feature.auth.components.LoginDivider
 import com.example.wepick.feature.auth.components.PasswordTextField
 import com.example.wepick.navigation.ScreenNav
+import com.example.wepick.ui.components.AnimatedLogo
 import com.example.wepick.ui.components.CreateAccountButton
 import com.example.wepick.ui.components.GoogleLoginButton
 import com.example.wepick.ui.theme.AccentRed
@@ -130,6 +131,9 @@ fun SignUpScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
+        AnimatedLogo(width = 120.dp)
+        Spacer(Modifier.height(12.dp))
+
         Card(
             modifier = Modifier
                 .fillMaxWidth()

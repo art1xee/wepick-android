@@ -3,8 +3,10 @@ package com.example.wepick.feature.profile
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.wepick.R
 import com.example.wepick.data.model.UserProfile
 import com.example.wepick.data.repository.FirebaseUserRepository
+import com.example.wepick.data.repository.RecentLoginRequiredException
 import com.example.wepick.domain.repository.UserRepository
 import com.example.wepick.util.UiText
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +23,8 @@ data class ProfileSettingUiState(
     val isDeletedAccount: Boolean = false,
     val isGoogleAuth: Boolean = false,
     val isPasswordResetSent: Boolean = false,
+    // Удаление не прошло: вход был давно, нужно войти заново
+    val isReloginRequired: Boolean = false,
 )
 
 class ProfileSettingViewModel(
@@ -108,12 +112,24 @@ class ProfileSettingViewModel(
                     Log.e("DELETE_ACC_ERROR", "Deleting account error: ${e.message}", e)
                     _uiState.update {
                         it.copy(
-                            error = e.localizedMessage?.let { msg -> UiText.DynamicString(msg) }
-                                ?: UiText.DynamicString("Sign out error"), isLoading = false
+                            error = if (e is RecentLoginRequiredException) {
+                                // Нужен свежий вход: показываем понятный текст
+                                UiText.StringResource(R.string.delete_account_relogin)
+                            } else {
+                                e.localizedMessage?.let { msg -> UiText.DynamicString(msg) }
+                                    ?: UiText.DynamicString("Sign out error")
+                            },
+                            isLoading = false,
+                            isReloginRequired = e is RecentLoginRequiredException
                         )
                     }
                 }
         }
+    }
+
+    // Пользователь закрыл диалог с ошибкой удаления
+    fun clearReloginRequired() {
+        _uiState.update { it.copy(isReloginRequired = false, error = null) }
     }
 
     // Экран уже ушёл на Login: гасим одноразовое событие,

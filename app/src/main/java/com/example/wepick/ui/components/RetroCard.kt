@@ -9,6 +9,10 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -52,6 +56,9 @@ fun PixelTitle(
     fontSize: TextUnit = 18.sp,
     singleLineAutoSize: Boolean = false
 ) {
+    // Если даже на минимальном шрифте заголовок не влез в одну строку
+    // (например, при крупном системном шрифте), разрешаем 2 строки вместо среза
+    var needsTwoLines by remember(text, fontSize) { mutableStateOf(false) }
     Text(
         text = text,
         color = White,
@@ -60,7 +67,18 @@ fun PixelTitle(
         textAlign = TextAlign.Center,
         // Одна строка: шрифт сам уменьшается до 10sp, если заголовок длинный.
         // При singleLineAutoSize параметр fontSize задаёт максимальный размер шрифта
-        maxLines = if (singleLineAutoSize) 1 else Int.MAX_VALUE,
+        maxLines = when {
+            !singleLineAutoSize -> Int.MAX_VALUE
+            needsTwoLines -> 2
+            else -> 1
+        },
+        onTextLayout = { result ->
+            if (singleLineAutoSize && !needsTwoLines &&
+                (result.didOverflowWidth || result.didOverflowHeight || result.hasVisualOverflow)
+            ) {
+                needsTwoLines = true
+            }
+        },
         autoSize = if (singleLineAutoSize) {
             TextAutoSize.StepBased(
                 minFontSize = if (fontSize.value < 10f) fontSize else 10.sp,

@@ -50,9 +50,9 @@
     <string name="profile_setup_title">НАЛАШТУВАННЯ ПРОФІЛЮ</string>
     <string name="profile_setup_subtitle">Майже готово!\nНалаштуймо ваш профіль.</string>
     <string name="profile_setup_load_photo">Завантажте ваше фото (необов\'язково)</string>
-    <string name="profile_setup_display_name_label">Ім\'я:</string>
+    <string name="profile_setup_display_name_label">Ім\'я</string>
     <string name="profile_setup_display_name_example">Введіть ваше Ім\'я</string>
-    <string name="profile_setup_display_username_label">Нікнейм:</string>
+    <string name="profile_setup_display_username_label">Нікнейм</string>
     <string name="profile_setup_display_username_example">Введіть ваш нікнейм</string>
     <string name="profile_setup_display_email_label">Email (Цей email буде прив\'язан к вашому профілю)</string>
     <string name="profile_setup_save_profile_button">Створити профіль!</string>
@@ -103,9 +103,15 @@
     <string name="profile_setting_delete_account">Видалити аккаунт</string>
     <string name="profile_setting_delete_account_alert">Ця операція є незворотною. Усі ваші дані будуть остаточно видалені. Ви абсолютно впевнені?</string>
     <string name="profile_setting_delete_account_confirm">Видалити</string>
+    <string name="delete_account_relogin">Для видалення увійди в акаунт заново</string>
+    <string name="delete_account_relogin_action">Вийти і увійти знову</string>
     <string name="profile_setting_sign_out">Вийти із аккаунту</string>
     <string name="profile_setting_sign_out_alert">Ви впевнені, що хочете вийти з акаунту?</string>
     <string name="profile_setting_sign_out_confirm">Вийти</string>
+    <string name="match_exit_title">Вийти з підбору?</string>
+    <string name="match_exit_text">Знайдені тайтли зникнуть. Збережене в обраному залишиться.</string>
+    <string name="match_exit_confirm">Вийти</string>
+    <string name="match_exit_stay">Залишитись</string>
     <string name="profile_setting_cancel">Відмінити</string>
     <string name="profile_group_account">АКАУНТ</string>
     <string name="profile_group_app">ЗАСТОСУНОК</string>
@@ -151,6 +157,8 @@
     <string name="partner_choose_button">ОБЕРІТЬ ПЕРСОНАЖА</string>
     <string name="partner_friend_name">Ім\'я друга</string>
     <string name="partner_friend_name_hint">Введіть ім\'я</string>
+    <string name="partner_friend_prompt">Передай телефон другу, щоб він ввів своє ім\'я</string>
+    <string name="profile_setup_username_free">Нік вільний</string>
 
     <!-- GENRES -->
     <string name="genres_screen_title">ЖАНРИ</string>
@@ -237,23 +245,20 @@
     <string name="language_screen_label">Мова</string>
 
     <!-- HELP SCREEN -->
-    <string name="help_center_label">Допомога</string>
-    <string name="help_faq_title">Часті запитання</string>
     <string name="help_faq_q1">Як працює спільний підбір контенту?</string>
-    <string name="help_faq_a1">Оберіть тип контенту, партнера (друга або популярного персонажа), вкажіть жанри, які подобаються і не подобаються — і WePick підбере те, що сподобається вам обом.</string>
-    <string name="help_faq_q2">Яка різниця між «Другом» і «Популярним персонажем»?</string>
-    <string name="help_faq_a2">У режимі «Друг» ви передаєте пристрій реальній людині і обираєте разом. У режимі «Популярний персонаж» ваші вподобання порівнюються із заздалегідь заданим профілем персонажа.</string>
+    <string name="help_faq_a1">Оберіть тип контенту, партнера (друга або персонажа), вкажіть жанри, які подобаються і не подобаються — і WePick підбере те, що сподобається вам обом.</string>
+    <string name="help_faq_q2">Яка різниця між «Другом» і «Персонажем»?</string>
+    <string name="help_faq_a2">У режимі «Друг» ви передаєте пристрій реальній людині і обираєте разом. У режимі «Персонаж» ваші вподобання порівнюються із заздалегідь заданим профілем персонажа.</string>
     <string name="help_faq_q3">Що робити, якщо збігів не знайдено?</string>
     <string name="help_faq_a3">Спробуйте розширити вибір жанрів або почати підбір заново — надто вузькі вподобання залишають менше перетинів.</string>
     <string name="help_faq_q4">Як змінити мову застосунку?</string>
-    <string name="help_faq_a4">Перейдіть у Налаштування застосунку → Мова і оберіть англійську, російську або українську.</string>
+    <string name="help_faq_a4">Відкрий Профіль і натисни «Мова».</string>
     <string name="help_faq_q5">Що станеться після видалення акаунта?</string>
     <string name="help_faq_a5">Профіль і всі пов\'язані дані будуть безповоротно видалені з бази даних — цю дію не можна скасувати.</string>
     <string name="help_faq_q6">Як повідомити про помилку або запропонувати покращення?</string>
     <string name="help_faq_a6">Напишіть нам на пошту нижче — ми читаємо кожне повідомлення.</string>
-    <string name="help_contact_title">Зв\'язатися з нами</string>
     <string name="help_contact_button">Написати в підтримку</string>
-    <string name="help_contact_email" translatable="false">support@wepick.app</string>
+    <string name="help_contact_email" translatable="false">wepick.support@gmail.com</string>
 
     <!-- HOME -->
     <string name="home_greeting">ПРИВІТ,</string>
@@ -265,6 +270,8 @@
     <string name="home_character_of_day">ПЕРСОНАЖ ДНЯ</string>
     <string name="home_watch_with">Дивитися з %1$s</string>
     <string name="favorite_title">Обране</string>
+    <string name="nav_home">Головна</string>
+    <string name="nav_profile">Профіль</string>
     <string name="favorite_add">Додати в обране</string>
     <string name="favorite_remove">Прибрати з обраного</string>
     <string name="favorite_state_on">В обраному</string>
@@ -303,4 +310,16 @@
     <string name="favorite_sort_year_old">Спочатку старі за роком</string>
     <string name="favorite_sort_rating_high">Спочатку високий рейтинг</string>
     <string name="favorite_sort_rating_low">Спочатку низький рейтинг</string>
+    <string name="language_group_label">МОВА ЗАСТОСУНКУ</string>
+    <string name="language_hint">Мова змінюється одразу. Назви й описи фільмів і серіалів теж прийдуть обраною мовою.</string>
+    <string name="help_group_faq">ЧАСТІ ЗАПИТАННЯ</string>
+    <string name="help_group_contact">ЗВ\'ЯЗОК</string>
+    <string name="help_group_about">ПРО ЗАСТОСУНОК</string>
+    <string name="help_privacy_policy">Політика конфіденційності</string>
+    <string name="help_version">WePick! %1$s</string>
+    <string name="help_faq_expanded">Розгорнуто</string>
+    <string name="help_faq_collapsed">Згорнуто</string>
+    <string name="checking_progress">Перевірка</string>
+    <string name="help_no_app">Немає програми, щоб відкрити це</string>
+    <string name="logo_replay_label">Повторити анімацію</string>
 </resources>

@@ -116,6 +116,20 @@ fun ProfileRoute(
         }
     }
 
+    // Удаление не прошло из-за старого входа: объясняем и предлагаем выйти и войти заново
+    if (uiState.isReloginRequired) {
+        ActionConfirmDialog(
+            title = stringResource(R.string.profile_setting_delete_account),
+            text = stringResource(R.string.delete_account_relogin),
+            confirmText = stringResource(R.string.delete_account_relogin_action),
+            onConfirm = {
+                profileSettingViewModel.clearReloginRequired()
+                profileSettingViewModel.signOut()
+            },
+            onDismiss = profileSettingViewModel::clearReloginRequired
+        )
+    }
+
     ProfileScreen(
         profile = uiState.userProfile,
         languageLabel = languageName(LocaleSettings.getLanguage(context)),
@@ -244,7 +258,7 @@ fun ProfileScreen(
 }
 
 // Общая "тёмная плашка с рамкой и жёсткой тенью" для шапки и групп
-private fun Modifier.darkPanel(): Modifier {
+internal fun Modifier.darkPanel(): Modifier {
     val shape = RoundedCornerShape(GroupCorner)
     return this
         .fillMaxWidth()
@@ -321,7 +335,7 @@ private fun ProfileHeader(
 
 // Заголовок группы: для TalkBack это heading
 @Composable
-private fun GroupLabel(text: String) {
+internal fun GroupLabel(text: String) {
     Text(
         text = text,
         fontFamily = PressStart2P,
@@ -334,12 +348,12 @@ private fun GroupLabel(text: String) {
 }
 
 @Composable
-private fun Group(content: @Composable () -> Unit) {
+internal fun Group(content: @Composable () -> Unit) {
     Column(modifier = Modifier.darkPanel()) { content() }
 }
 
 @Composable
-private fun RowDivider() {
+internal fun RowDivider() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -350,7 +364,7 @@ private fun RowDivider() {
 
 // Основа строки: плитка с иконкой, текст, а справа то, что передали в trailing
 @Composable
-private fun SettingRow(
+internal fun SettingRow(
     icon: ImageVector,
     title: String,
     subtitle: String?,

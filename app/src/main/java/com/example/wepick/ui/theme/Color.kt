@@ -27,7 +27,7 @@ val ErrorRed = Color(0xFFE0435A)
 val ProgressGray = Color(0x2EFFFFFF)
 
 val CardYellow = Color(0xFFFFC840)
-val CardYellowSoft = Color(0xFFFBDD8A)
+val RadioBorder = Color(0xFF5A3A80)
 
 val ButtonResetBg = Color(0xFFF8E10E)
 val DarkButtonPurple = Color(0xFF2A1044)
@@ -77,6 +77,9 @@ val LikeTeal = Color(0xFF5FD3CC)
 val RowTileBg = Color(0xFF3E1F5E)
 val SwitchOffTrack = Color(0xFF4A2F6B)
 val SoftRed = Color(0xFFFF8A99)
+
+// Тёмное поле ввода (DarkTextField): фон; рамка в покое = SwitchOffTrack
+val DarkFieldBg = Color(0xFF1E0B33)
 
 // Плашка ошибки подбора на Summary: тёмно-красная подложка и светлый текст
 val ErrorBannerBg = Color(0xFF3B0A14)
