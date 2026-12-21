@@ -10,9 +10,11 @@ import androidx.lifecycle.viewModelScope
 import com.example.wepick.R
 import com.example.wepick.data.model.UserProfile
 import com.example.wepick.data.repository.FirebaseUserRepository
+import com.example.wepick.domain.isUsernameValid
 import com.example.wepick.domain.repository.UserRepository
 import com.example.wepick.feature.auth.AuthTransitionState
 import com.example.wepick.util.UiText
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +22,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.milliseconds
 
 class ProfileSetupViewModel(
@@ -79,7 +82,16 @@ class ProfileSetupViewModel(
             val cleanValue = value.trim()
 
             if ((field == ProfileField.NAME || field == ProfileField.USERNAME) && cleanValue.isEmpty()) {
-                onError(UiText.DynamicString("Поля не могут быть пустыми"))
+                onError(UiText.StringResource(R.string.profile_setup_error_fields_empty))
+                return
+            }
+
+            // Изменённый ник с неверным форматом не сохраняем; старый неизменный не трогаем
+            if (field == ProfileField.USERNAME &&
+                cleanValue.removePrefix("@") != _uiState.value.userName &&
+                !isUsernameValid(cleanValue)
+            ) {
+                onError(UiText.StringResource(R.string.profile_setup_error_username_format))
                 return
             }
 
@@ -115,7 +127,7 @@ class ProfileSetupViewModel(
             }.onFailure { it ->
                 val errorMsg = it.localizedMessage?.let {
                     UiText.DynamicString(it)
-                } ?: UiText.DynamicString("Save Error")
+                } ?: UiText.StringResource(R.string.profile_setup_error_save)
                 onError(errorMsg)
             }
 
@@ -124,13 +136,13 @@ class ProfileSetupViewModel(
 
     fun updateName(newName: String) {
         _uiState.update {
-            it.copy(name = newName)
+            it.copy(name = newName, saveError = false)
         }
     }
 
     fun updateUsername(newUserName: String) {
         _uiState.update {
-            it.copy(userName = newUserName)
+            it.copy(userName = newUserName, saveError = false)
         }
     }
 
@@ -138,22 +150,16 @@ class ProfileSetupViewModel(
         val cleanUserName = userNameToCheck.trim().removePrefix("@")
 
         usernameJob?.cancel()
+        // Невалидный ник в базу не отправляем
+        if (!isUsernameValid(userNameToCheck)) {
+            _uiState.update { it.copy(userNameStatus = ValidationStatus.IDLE) }
+            return
+        }
+        // LOADING сразу, чтобы старый AVAILABLE не держал кнопку активной во время debounce
+        _uiState.update { it.copy(userNameStatus = ValidationStatus.LOADING) }
         usernameJob = viewModelScope.launch {
             delay(500.milliseconds)
-            if (cleanUserName.isEmpty()) {
-                _uiState.update {
-                    it.copy(
-                        userNameStatus = ValidationStatus.IDLE
-                    )
-                }
-                return@launch
-            }
             try {
-                _uiState.update {
-                    it.copy(
-                        userNameStatus = ValidationStatus.LOADING,
-                    )
-                }
                 userRepository.isUsernameAvailable(
                     cleanUserName
                 ).onSuccess { isAvailable ->
@@ -171,6 +177,8 @@ class ProfileSetupViewModel(
 
                 }
 
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 e("ProfileSetupAvailability", "Error loading username from DB", e)
                 _uiState.update { it.copy(userNameStatus = ValidationStatus.IDLE) }
@@ -268,18 +276,21 @@ class ProfileSetupViewModel(
     }
 
     fun saveProfile() {
+        // Защита от двойного сохранения
+        if (_uiState.value.isLoading) return
         val currentUiState = _uiState.value
         val currentUid = userRepository.currentUserId ?: return
 
         val cleanName = currentUiState.name.trim()
         val cleanUserName = currentUiState.userName.trim().removePrefix("@")
 
-        if (cleanName.isEmpty() || cleanUserName.isEmpty()) return
+        if (cleanName.isEmpty() || !isUsernameValid(cleanUserName)) return
 
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
-                    isLoading = true
+                    isLoading = true,
+                    saveError = false
                 )
             }
             transitionState =
@@ -296,7 +307,17 @@ class ProfileSetupViewModel(
                 birthday = currentUiState.birthday
             )
 
-            userRepository.saveUserProfile(userProfile)
+            // Офлайн Firestore держит запись в очереди и await не завершается: ограничиваем по времени.
+            // withTimeoutOrNull, а не withTimeout: исключение таймаута - это CancellationException
+            val result = withTimeoutOrNull(SAVE_TIMEOUT_MS) {
+                userRepository.saveUserProfile(userProfile)
+            }
+            if (result == null) {
+                transitionState = null
+                _uiState.update { it.copy(isLoading = false, saveError = true) }
+                return@launch
+            }
+            result
                 .onSuccess {
                     transitionState =
                         AuthTransitionState.Success(UiText.StringResource(R.string.auth_transition_welcome))
@@ -312,13 +333,18 @@ class ProfileSetupViewModel(
                     transitionState = null
                     _uiState.update {
                         it.copy(
-                            isLoading = false
+                            isLoading = false,
+                            saveError = true
                         )
                     }
                 }
         }
     }
 
+
+    private companion object {
+        const val SAVE_TIMEOUT_MS = 10_000L
+    }
 
     fun clearProfileData() {
         _uiState.update {

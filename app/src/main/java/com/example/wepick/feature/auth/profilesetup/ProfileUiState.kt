@@ -10,6 +10,8 @@ data class ProfileUiState(
     val isLoading: Boolean = false,
     val isSaved: Boolean = false,
     val isImageUploading: Boolean = false,
+    // Не удалось сохранить профиль (показываем плашку над кнопкой)
+    val saveError: Boolean = false,
     val userNameStatus: ProfileSetupViewModel.ValidationStatus = ProfileSetupViewModel.ValidationStatus.IDLE,
     val emailStatus: ProfileSetupViewModel.ValidationStatus = ProfileSetupViewModel.ValidationStatus.IDLE
 )

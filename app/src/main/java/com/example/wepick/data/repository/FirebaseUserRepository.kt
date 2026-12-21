@@ -13,6 +13,7 @@ import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.storage.FirebaseStorage
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -56,7 +57,7 @@ class FirebaseUserRepository(
         }
     }
 
-    override suspend fun saveUserProfile(profile: UserProfile): Result<Unit> = runCatching {
+    override suspend fun saveUserProfile(profile: UserProfile): Result<Unit> = try {
         val user = auth.currentUser ?: throw IllegalStateException("User not logged in")
 
         db.collection("users").document(user.uid).set(profile).await()
@@ -70,6 +71,12 @@ class FirebaseUserRepository(
             }.build()
 
         user.updateProfile(profileUpdates).await()
+        Result.success(Unit)
+    } catch (e: CancellationException) {
+        // Отмену (в т.ч. таймаут) не глотаем
+        throw e
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
     override suspend fun updateProfileFields(fields: Map<String, Any>): Result<Unit> = runCatching {

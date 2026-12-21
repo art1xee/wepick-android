@@ -49,15 +49,17 @@
     <!-- PROFILE SETUP -->
     <string name="profile_setup_title">PROFILE SETUP</string>
     <string name="profile_setup_subtitle">Almost there! Let’s complete your profile.</string>
-    <string name="profile_setup_load_photo">Load your photo (not optional)</string>
+    <string name="profile_setup_load_photo">Upload your photo (optional)</string>
     <string name="profile_setup_display_name_label">Display Name:</string>
     <string name="profile_setup_display_name_example">Enter your Name</string>
     <string name="profile_setup_display_username_label">Username:</string>
     <string name="profile_setup_display_username_example">Enter your username</string>
     <string name="profile_setup_display_email_label">Email (This email will be linked to your profile)</string>
     <string name="profile_setup_save_profile_button">Create Profile</string>
-    <string name="profile_setup_error_enter_username">Name field cannot be empty!</string>
     <string name="profile_setup_error_username_taken">This username is already taken!</string>
+    <string name="profile_setup_error_username_format">3-20 characters: Latin letters, digits and _</string>
+    <string name="profile_setup_error_fields_empty">Fields cannot be empty</string>
+    <string name="profile_setup_error_save">Could not save the profile. Check your internet connection and try again</string>
 
     <!--AUTH TRANSITION -->
     <string name="auth_transition_welcome">Welcome!</string>

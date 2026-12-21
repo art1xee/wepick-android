@@ -22,9 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
@@ -42,18 +39,24 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.wepick.R
+import com.example.wepick.domain.MAX_USERNAME_LENGTH
+import com.example.wepick.domain.isUsernameValid
+import com.example.wepick.feature.auth.components.AuthErrorBanner
 import com.example.wepick.feature.auth.components.FormTextFields
 import com.example.wepick.feature.auth.components.LockedEmailField
 import com.example.wepick.feature.auth.components.ProfileAvatar
 import com.example.wepick.feature.profile.components.ValidationTrailingIcon
 import com.example.wepick.navigation.ScreenNav
-import com.example.wepick.ui.components.SetupProfileButton
+import com.example.wepick.ui.components.DarkRetroButton
 import com.example.wepick.ui.theme.Black
 import com.example.wepick.ui.theme.CardYellow
 import com.example.wepick.ui.theme.Nunito
 import com.example.wepick.ui.theme.PressStart2P
 import com.example.wepick.ui.theme.PrimaryPurple
 import com.example.wepick.ui.theme.White
+
+// Максимальная длина отображаемого имени
+private const val MAX_NAME_LENGTH = 20
 
 @Composable
 fun ProfileSetup(
@@ -73,8 +76,9 @@ fun ProfileSetup(
         }
     )
 
-    var nameError by remember { mutableStateOf(false) }
     val isUserNameTaken = uiState.userNameStatus == ProfileSetupViewModel.ValidationStatus.TAKEN
+    // Ник не пустой, но не подходит под правила
+    val isUserNameInvalid = uiState.userName.isNotBlank() && !isUsernameValid(uiState.userName)
 
     val focusManager = LocalFocusManager.current
 
@@ -159,14 +163,9 @@ fun ProfileSetup(
                 FormTextFields(
                     modifier = Modifier.fillMaxWidth(),
                     value = uiState.name,
-                    onValueChanged = {
-                        profileViewModel.updateName(it)
-                        if (nameError) nameError = false
-                    },
+                    onValueChanged = { profileViewModel.updateName(it.take(MAX_NAME_LENGTH)) },
                     text = stringResource(R.string.profile_setup_display_name_label),
                     textField = stringResource(R.string.profile_setup_display_name_example),
-                    isError = nameError,
-                    errorText = if (nameError) stringResource(R.string.profile_setup_error_enter_username) else null,
                     keyboardOptions = KeyboardOptions(
                         imeAction = ImeAction.Next
                     ),
@@ -179,17 +178,23 @@ fun ProfileSetup(
 
                 Spacer(Modifier.height(16.dp))
 
-                FormTextFields( // TODO: when user write user name, text field must add @ in start of the user name
+                FormTextFields(
                     modifier = Modifier.fillMaxWidth(),
                     value = uiState.userName,
                     onValueChanged = {
-                        profileViewModel.updateUsername(it)
-                        profileViewModel.checkUsernameAvailability(it)
+                        // +1, чтобы влезла "@" в начале
+                        val limited = it.take(MAX_USERNAME_LENGTH + 1)
+                        profileViewModel.updateUsername(limited)
+                        profileViewModel.checkUsernameAvailability(limited)
                     },
                     text = stringResource(R.string.profile_setup_display_username_label),
                     textField = stringResource(R.string.profile_setup_display_username_example),
-                    isError = isUserNameTaken,
-                    errorText = if (isUserNameTaken) stringResource(R.string.profile_setup_error_username_taken) else null,
+                    isError = isUserNameInvalid || isUserNameTaken,
+                    errorText = when {
+                        isUserNameInvalid -> stringResource(R.string.profile_setup_error_username_format)
+                        isUserNameTaken -> stringResource(R.string.profile_setup_error_username_taken)
+                        else -> null
+                    },
                     trailingIcon = { ValidationTrailingIcon(status = uiState.userNameStatus) },
                     keyboardOptions = KeyboardOptions(
                         imeAction = ImeAction.Done
@@ -208,19 +213,24 @@ fun ProfileSetup(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                SetupProfileButton(
-                    profileViewModel = profileViewModel,
-                    error = nameError,
-                    name = uiState.name,
+                if (uiState.saveError) {
+                    AuthErrorBanner(text = stringResource(R.string.profile_setup_error_save))
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+
+                DarkRetroButton(
+                    onClick = { profileViewModel.saveProfile() },
+                    text = if (uiState.isLoading) {
+                        stringResource(R.string.loading)
+                    } else {
+                        stringResource(R.string.profile_setup_save_profile_button)
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !uiState.isLoading &&
                             uiState.name.isNotBlank() &&
-                            uiState.userName.isNotBlank() &&
+                            isUsernameValid(uiState.userName) &&
                             uiState.userNameStatus == ProfileSetupViewModel.ValidationStatus.AVAILABLE,
-                    text = stringResource(R.string.profile_setup_save_profile_button),
-                    loadingText = stringResource(R.string.loading),
-                    loading = uiState.isLoading,
-                ) // TODO: if text fields - empty. add error than field cannot be empty and if username which user write already be in db show an error
+                )
             }
         }
     }

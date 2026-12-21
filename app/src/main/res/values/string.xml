@@ -56,8 +56,10 @@
     <string name="profile_setup_display_username_example">Введіть ваш нікнейм</string>
     <string name="profile_setup_display_email_label">Email (Цей email буде прив\'язан к вашому профілю)</string>
     <string name="profile_setup_save_profile_button">Створити профіль!</string>
-    <string name="profile_setup_error_enter_username">Поле з іменем не може бути порожнім!</string>
     <string name="profile_setup_error_username_taken">Цей нікнейм вже зайнятий!</string>
+    <string name="profile_setup_error_username_format">3-20 символів: латинські літери, цифри та _</string>
+    <string name="profile_setup_error_fields_empty">Поля не можуть бути порожніми</string>
+    <string name="profile_setup_error_save">Не вдалося зберегти профіль. Перевірте інтернет і спробуйте ще раз</string>
 
     <!--AUTH TRANSITION -->
     <string name="auth_transition_welcome">Ласкаво просимо!</string>

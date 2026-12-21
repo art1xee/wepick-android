@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
 import com.example.wepick.R
+import com.example.wepick.domain.isUsernameValid
 import com.example.wepick.feature.auth.components.FormTextFields
 import com.example.wepick.feature.auth.profilesetup.ProfileSetupViewModel
 import com.example.wepick.feature.profile.components.ValidationTrailingIcon
@@ -117,6 +118,10 @@ fun ProfileEditScreen(
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
     val isUserNameTaken = uiState.userNameStatus == ProfileSetupViewModel.ValidationStatus.TAKEN
+    // Ошибку формата показываем только если ник изменён (старый ник с точкой не трогаем)
+    val isUserNameInvalid = textStateUserName.isNotBlank() &&
+            textStateUserName.trim() != uiState.userName.trim() &&
+            !isUsernameValid(textStateUserName)
     val isEmailTaken = uiState.emailStatus == ProfileSetupViewModel.ValidationStatus.TAKEN
     val isBioOverLimit = textStateBio.length > 150
     val isBirthdayValid = isValidDate(textStateBirthday)
@@ -201,8 +206,12 @@ fun ProfileEditScreen(
                         }
                         errorMsg = null
                     },
-                    isError = isUserNameTaken,
-                    errorText = if (isUserNameTaken) stringResource(R.string.profile_edit_username_taken) else null,
+                    isError = isUserNameInvalid || isUserNameTaken,
+                    errorText = when {
+                        isUserNameInvalid -> stringResource(R.string.profile_setup_error_username_format)
+                        isUserNameTaken -> stringResource(R.string.profile_edit_username_taken)
+                        else -> null
+                    },
                     text = stringResource(R.string.profile_edit_user_name_field),
                     textField = stringResource(
                         R.string.profile_edit_previous_user_name_hint,
@@ -350,7 +359,7 @@ fun ProfileEditScreen(
                 val hasChanges =
                     isNameChanged || isUserNameChanged || isEmailChanged || isBioChanged || isBirthdayChanged
 
-                val isUserNameValid =
+                val isUserNameAvailableOrUnchanged =
                     !isUserNameChanged || uiState.userNameStatus == ProfileSetupViewModel.ValidationStatus.AVAILABLE
                 val isEmailValid =
                     !isEmailChanged || uiState.emailStatus == ProfileSetupViewModel.ValidationStatus.AVAILABLE
@@ -363,7 +372,9 @@ fun ProfileEditScreen(
                             hasChanges &&
                             isBirthdayValid &&
                             isEmailValid &&
-                            isUserNameValid &&
+                            isUserNameAvailableOrUnchanged &&
+                            !isUserNameInvalid &&
+                            !isUserNameTaken &&
                             !isBioOverLimit &&
                             textStateName.isNotBlank()
                             && textStateUserName.isNotBlank(),

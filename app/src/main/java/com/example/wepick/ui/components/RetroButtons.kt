@@ -40,7 +40,6 @@ import androidx.navigation.NavController
 import com.example.wepick.R
 import com.example.wepick.data.model.ContentType
 import com.example.wepick.feature.auth.AuthViewModel
-import com.example.wepick.feature.auth.profilesetup.ProfileSetupViewModel
 import com.example.wepick.ui.theme.AccentRed
 import com.example.wepick.ui.theme.Black
 import com.example.wepick.ui.theme.CardYellow
@@ -413,52 +412,6 @@ fun GoogleLoginButton(
             }
         }
     }
-}
-
-@Composable
-fun SetupProfileButton(
-    profileViewModel: ProfileSetupViewModel,
-    error: Boolean = false,
-    name: String,
-    modifier: Modifier = Modifier,
-    enabled: Boolean,
-    text: String,
-    loadingText: String,
-    loading: Boolean,
-) {
-    var nameError = error
-    BaseRetroButton(
-        onClick = {
-            if (name.isNotBlank()) {
-                profileViewModel.saveProfile()
-            } else {
-                nameError = true
-            }
-        },
-        enabled = enabled,
-        modifier = modifier,
-        containerColor = if (enabled) AccentRed else Muted.copy(alpha = 0.5f),
-        showShadow = enabled,
-        content = {
-            if (loading) {
-                Text(
-                    text = loadingText,
-                    fontFamily = Nunito,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = if (enabled) White else Black.copy(alpha = 0.5f),
-                    fontSize = 15.5.sp
-                )
-            } else {
-                Text(
-                    text = text,
-                    fontFamily = Nunito,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 15.5.sp,
-                    color = if (enabled) White else Black
-                )
-            }
-        }
-    )
 }
 
 @Composable
