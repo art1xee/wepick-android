@@ -393,7 +393,8 @@ internal fun SettingRow(
                 modifier = Modifier.size(RowIconSize)
             )
         }
-        Column(modifier = Modifier.weight(1f)) {
+        // вертикальный отступ: длинная подпись в 2-3 строки не прилипает к рамке группы
+        Column(modifier = Modifier.weight(1f).padding(vertical = 8.dp)) {
             Text(
                 text = title,
                 fontFamily = Nunito,
