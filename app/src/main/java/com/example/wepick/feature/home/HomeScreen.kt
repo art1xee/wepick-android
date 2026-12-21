@@ -49,6 +49,8 @@ import com.example.wepick.data.local.Character
 import com.example.wepick.data.local.GenresData
 import com.example.wepick.data.local.characterList
 import com.example.wepick.data.model.ContentType
+import com.example.wepick.domain.genreNames
+import com.example.wepick.domain.localizedGenres
 import com.example.wepick.domain.pickGenres
 import com.example.wepick.feature.pick.MainViewModel
 import com.example.wepick.feature.pick.PlayerViewModel
@@ -283,9 +285,7 @@ private fun CharacterOfDayCard(
     val likes = if (selectedType == null) {
         localizedGenres(character.likes.take(3), lang)
     } else {
-        pickGenres(character.likes, selectedType).map { index ->
-            genresNames[index]
-        }
+        genreNames(pickGenres(character.likes, selectedType), genresNames)
     }.joinToString(", ")
 
     Row(
@@ -355,13 +355,6 @@ private fun CharacterOfDayCard(
             )
         }
     }
-}
-
-// Названия жанров на текущем языке: ищем индекс по EN-названию
-private fun localizedGenres(enNames: List<String>, lang: String): List<String> {
-    val en = GenresData.GENRES[Language.EN].orEmpty()
-    val localized = GenresData.GENRES[lang].orEmpty()
-    return enNames.mapNotNull { name -> localized.getOrNull(en.indexOf(name)) }
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFF5B1E86)

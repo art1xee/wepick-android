@@ -15,4 +15,19 @@ fun pickGenres(names: List<String>, type: ContentType): List<Int> {
     }.take(3)
 }
 
+// Номера жанров -> названия на нужном языке.
+// Номер, которого нет в списке, пропускаем, а не падаем
+fun genreNames(indices: List<Int>, names: List<String>): List<String> {
+    return indices.mapNotNull { index ->
+        names.getOrNull(index)
+    }
+}
+
+// Названия жанров на текущем языке: ищем индекс по EN-названию
+fun localizedGenres(enNames: List<String>, lang: String): List<String> {
+    val en = GenresData.GENRES[Language.EN].orEmpty()
+    val localized = GenresData.GENRES[lang].orEmpty()
+    return enNames.mapNotNull { name -> localized.getOrNull(en.indexOf(name)) }
+}
+
 

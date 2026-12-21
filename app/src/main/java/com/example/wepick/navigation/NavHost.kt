@@ -16,7 +16,7 @@ import com.example.wepick.feature.auth.signup.SignUpScreen
 import com.example.wepick.feature.favorite.FavoriteRoute
 import com.example.wepick.feature.favorite.FavoriteViewModel
 import com.example.wepick.feature.home.HomeRoute
-import com.example.wepick.feature.pick.CharacterPickerScreen
+import com.example.wepick.feature.pick.CharacterPickerRoute
 import com.example.wepick.feature.pick.ContentViewModel
 import com.example.wepick.feature.pick.GenresScreen
 import com.example.wepick.feature.pick.MainViewModel
@@ -126,7 +126,7 @@ fun NavGraph(
         }
 
         composable(ScreenNav.CharacterPicker.route) {
-            CharacterPickerScreen(navController, viewModel, playerVM, modifier = Modifier)
+            CharacterPickerRoute(navController, viewModel, playerVM)
         }
 
         composable(ScreenNav.Genres.route) {

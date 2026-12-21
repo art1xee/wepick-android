@@ -135,7 +135,6 @@
     <string name="selection_movie">Movies</string>
     <string name="selection_series">Series</string>
     <string name="selection_anime">Anime</string>
-    <string name="selection_next">Next!</string>
 
     <!-- PARTNER -->
     <string name="partner_title">WHO ARE YOU WATCHING WITH?</string>
@@ -144,8 +143,11 @@
     <string name="partner_pick_hint">Pick a partner</string>
     <string name="partner_character_hint">Pick a character, and their favorite genres will be used for the match.</string>
     <string name="partner_next">NEXT</string>
+    <string name="character_picker_title">CHARACTER</string>
+    <string name="character_picker_empty">Pick a character to see their tastes</string>
+    <string name="character_likes">Likes:</string>
+    <string name="character_dislikes">Dislikes:</string>
     <string name="partner_choose_button">CHOOSE CHARACTER</string>
-    <string name="partner_choose_character">Who do you want to play WePick with?</string>
     <string name="partner_friend_name">Friend\'s name</string>
     <string name="partner_friend_name_hint">Enter a name</string>
 

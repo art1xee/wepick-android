@@ -95,39 +95,6 @@ private fun BaseRetroButton(
     }
 }
 
-// button for choose navigation between screens
-@Composable
-fun NextButton(
-    navController: NavController,
-    modifier: Modifier = Modifier,
-    route: String,
-    enabled: Boolean,
-    onNextClick: () -> Unit
-) {
-    BaseRetroButton(
-        onClick = {
-            if (enabled) {
-                onNextClick()
-                if (route.isNotEmpty()) {
-                    navController.navigate(route)
-                }
-            }
-        },
-        modifier = modifier,
-        enabled = enabled,
-        containerColor = if (enabled) AccentRed else Muted.copy(alpha = 0.5f),
-        showShadow = enabled,
-        content = {
-            Text(
-                text = stringResource(R.string.selection_next),
-                fontFamily = PressStart2P,
-                color = if (enabled) White else Black.copy(alpha = 0.5f),
-                fontSize = 16.sp
-            )
-        }
-    )
-}
-
 @Composable
 fun CustomMatchButton(
     text: String,

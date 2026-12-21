@@ -136,7 +136,6 @@
     <string name="selection_movie">Фільми</string>
     <string name="selection_series">Серіали</string>
     <string name="selection_anime">Аніме</string>
-    <string name="selection_next">Далі!</string>
 
     <!-- PARTNER -->
     <string name="partner_title">З КИМ ДИВИМОСЬ?</string>
@@ -145,8 +144,11 @@
     <string name="partner_pick_hint">Оберіть партнера</string>
     <string name="partner_character_hint">Оберіть персонажа: його улюблені жанри підуть у добір.</string>
     <string name="partner_next">ДАЛІ</string>
+    <string name="character_picker_title">ПЕРСОНАЖ</string>
+    <string name="character_picker_empty">Оберіть персонажа, щоб побачити його смаки</string>
+    <string name="character_likes">Любить:</string>
+    <string name="character_dislikes">Не любить:</string>
     <string name="partner_choose_button">ОБЕРІТЬ ПЕРСОНАЖА</string>
-    <string name="partner_choose_character">З ким ви хочете зіграти у WePick?</string>
     <string name="partner_friend_name">Ім\'я друга</string>
     <string name="partner_friend_name_hint">Введіть ім\'я</string>
 
