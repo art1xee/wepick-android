@@ -139,12 +139,16 @@
     <string name="selection_next">Далі!</string>
 
     <!-- PARTNER -->
-    <string name="partner_title">Тепер оберіть, з ким будете дивитися: %1$s.</string>
+    <string name="partner_title">З КИМ ДИВИМОСЬ?</string>
     <string name="partner_friend">Друг</string>
-    <string name="partner_character">Популярний персонаж</string>
+    <string name="partner_character">Персонаж</string>
+    <string name="partner_pick_hint">Оберіть партнера</string>
+    <string name="partner_character_hint">Оберіть персонажа: його улюблені жанри підуть у добір.</string>
+    <string name="partner_next">ДАЛІ</string>
+    <string name="partner_choose_button">ОБЕРІТЬ ПЕРСОНАЖА</string>
     <string name="partner_choose_character">З ким ви хочете зіграти у WePick?</string>
-    <string name="partner_friend_name">Передайте пристрій другу, щоб він ввів своє ім\'я.</string>
-    <string name="partner_friend_name_hint">Ім\'я друга</string>
+    <string name="partner_friend_name">Ім\'я друга</string>
+    <string name="partner_friend_name_hint">Введіть ім\'я</string>
 
     <!-- GENRES -->
     <string name="genres_screen_title">ЖАНРИ</string>

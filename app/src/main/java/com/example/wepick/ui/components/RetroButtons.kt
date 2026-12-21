@@ -307,32 +307,6 @@ fun ContentTypeButton(
 }
 
 @Composable
-fun PartnerChooseButton(
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    text: String,
-    activeColor: Color,
-) {
-    BaseRetroButton(
-        onClick = onClick,
-        containerColor = if (isSelected) activeColor else Muted,
-        showShadow = true,
-        modifier = modifier.fillMaxWidth(),
-        content = {
-            Text(
-                text = text,
-                fontFamily = PressStart2P,
-                color = Black,
-                fontSize = 12.sp,
-                textAlign = TextAlign.Center,
-            )
-        }
-    )
-}
-
-
-@Composable
 fun LoginButton(
     authViewModel: AuthViewModel,
     modifier: Modifier = Modifier,

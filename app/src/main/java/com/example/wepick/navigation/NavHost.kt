@@ -18,11 +18,10 @@ import com.example.wepick.feature.favorite.FavoriteViewModel
 import com.example.wepick.feature.home.HomeRoute
 import com.example.wepick.feature.pick.CharacterPickerScreen
 import com.example.wepick.feature.pick.ContentViewModel
-import com.example.wepick.feature.pick.FriendNameScreen
 import com.example.wepick.feature.pick.GenresScreen
 import com.example.wepick.feature.pick.MainViewModel
 import com.example.wepick.feature.pick.MatchScreen
-import com.example.wepick.feature.pick.PartnerScreen
+import com.example.wepick.feature.pick.PartnerRoute
 import com.example.wepick.feature.pick.PlayerViewModel
 import com.example.wepick.feature.pick.SummaryScreen
 import com.example.wepick.feature.profile.DeleteAccountScreen
@@ -123,10 +122,7 @@ fun NavGraph(
 
         }
         composable(ScreenNav.Partner.route) {
-            PartnerScreen(navController, viewModel, playerVM, modifier = Modifier)
-        }
-        composable(ScreenNav.FriendName.route) {
-            FriendNameScreen(navController, viewModel, playerVM, modifier = Modifier)
+            PartnerRoute(navController, viewModel, playerVM)
         }
 
         composable(ScreenNav.CharacterPicker.route) {

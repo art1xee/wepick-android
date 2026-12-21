@@ -138,12 +138,16 @@
     <string name="selection_next">Next!</string>
 
     <!-- PARTNER -->
-    <string name="partner_title">Now choose your fellow for watching: %1$s.</string>
+    <string name="partner_title">WHO ARE YOU WATCHING WITH?</string>
     <string name="partner_friend">Friend</string>
-    <string name="partner_character">Popular character</string>
+    <string name="partner_character">Character</string>
+    <string name="partner_pick_hint">Pick a partner</string>
+    <string name="partner_character_hint">Pick a character, and their favorite genres will be used for the match.</string>
+    <string name="partner_next">NEXT</string>
+    <string name="partner_choose_button">CHOOSE CHARACTER</string>
     <string name="partner_choose_character">Who do you want to play WePick with?</string>
-    <string name="partner_friend_name">Pass the device to a friend — let them enter their name</string>
-    <string name="partner_friend_name_hint">Friend`s name</string>
+    <string name="partner_friend_name">Friend\'s name</string>
+    <string name="partner_friend_name_hint">Enter a name</string>
 
     <!-- GENRES -->
     <string name="genres_screen_title">GENRES</string>

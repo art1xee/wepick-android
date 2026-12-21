@@ -24,6 +24,9 @@ class PlayerViewModel(
     companion object {
         // Сколько жанров можно выбрать в одном списке (лайки или дизлайки)
         const val MAX_GENRES = 3
+
+        // Максимальная длина имени друга
+        const val MAX_FRIEND_NAME = 20
     }
 
     // Ссылка на фото профиля, null = фото нет
@@ -45,8 +48,9 @@ class PlayerViewModel(
         selectedCharacterName = name
     }
 
+    // Сохраняет имя друга: без пробелов по краям и не длиннее MAX_FRIEND_NAME
     fun updateFriendName(name: String) {
-        friendName = name
+        friendName = name.trim().take(MAX_FRIEND_NAME)
     }
 
     init {
