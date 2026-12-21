@@ -1,9 +1,10 @@
 package com.example.wepick.domain.repository
 
 import android.net.Uri
-import com.example.wepick.screens.auth.profile_setup.UserProfile
-import com.example.wepick.screens.friend.Friend
-import com.example.wepick.screens.friend.FriendRequest
+import com.example.wepick.data.model.ContentItem
+import com.example.wepick.data.model.Friend
+import com.example.wepick.data.model.FriendRequest
+import com.example.wepick.data.model.UserProfile
 import kotlinx.coroutines.flow.Flow
 
 interface UserRepository {
@@ -34,4 +35,7 @@ interface UserRepository {
     val friends: Flow<List<Friend>>
     suspend fun removeFriend(friendUid: String): Result<Unit>
     suspend fun getUserProfile(uid: String): Result<UserProfile?>
+    suspend fun addFavorite(item: ContentItem): Result<Unit>
+    suspend fun removeFavorite(item: ContentItem): Result<Unit>
+    suspend fun getFavorites(): Result<List<ContentItem>>
 }

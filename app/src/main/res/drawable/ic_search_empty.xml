@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Разбитая пиксельная лупа: в Избранном поиск или фильтр ничего не нашёл. Сетка 24x24, клетка 1x1.
+     Нарисована вручную. Цвет белый: настоящий задаёт tint на экране -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M7,2h6v1h-6z M5,3h2v1h-2z M13,3h2v1h-2z M4,4h1v1h-1z M9,4h1v1h-1z M15,4h1v1h-1z
+M3,5h1v1h-1z M9,5h1v1h-1z M16,5h1v1h-1z M3,6h1v1h-1z M10,6h1v1h-1z M16,6h1v1h-1z
+M2,7h1v1h-1z M10,7h1v1h-1z M17,7h1v1h-1z M2,8h1v1h-1z M9,8h1v1h-1z M11,8h2v1h-2z
+M17,8h1v1h-1z M2,9h1v1h-1z M8,9h1v1h-1z M13,9h1v1h-1z M17,9h1v1h-1z M2,10h1v1h-1z
+M8,10h1v1h-1z M17,10h1v1h-1z M2,11h1v1h-1z M9,11h1v1h-1z M17,11h1v1h-1z M2,12h1v1h-1z
+M10,12h1v1h-1z M17,12h1v1h-1z M3,13h1v1h-1z M11,13h1v1h-1z M16,13h1v1h-1z M3,14h1v1h-1z
+M16,14h1v1h-1z M4,15h1v1h-1z M15,15h1v1h-1z M5,16h2v1h-2z M13,16h3v1h-3z M7,17h6v1h-6z
+M14,17h3v1h-3z M15,18h3v1h-3z M16,19h3v1h-3z M17,20h3v1h-3z M18,21h3v1h-3z M19,22h2v1h-2z" />
+</vector>

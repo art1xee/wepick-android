@@ -5,38 +5,32 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.example.wepick.screens.AuthTransitionScreen
-import com.example.wepick.screens.CharacterPickerScreen
-import com.example.wepick.screens.FriendNameScreen
-import com.example.wepick.screens.GenresScreen
-import com.example.wepick.screens.HomeScreen
-import com.example.wepick.screens.MainScreen
-import com.example.wepick.screens.MatchScreen
-import com.example.wepick.screens.PartnerScreen
-import com.example.wepick.screens.SelectionScreen
-import com.example.wepick.screens.SplashScreen
-import com.example.wepick.screens.SummaryScreen
-import com.example.wepick.screens.auth.forgot_password.ForgotPasswordScreen
-import com.example.wepick.screens.auth.login.LoginScreen
-import com.example.wepick.screens.auth.profile_setup.ProfileSetup
-import com.example.wepick.screens.auth.signup.SignUpScreen
-import com.example.wepick.screens.profile_screens.DeleteAccountScreen
-import com.example.wepick.screens.profile_screens.FavoriteContentScreen
-import com.example.wepick.screens.profile_screens.HelpScreen
-import com.example.wepick.screens.profile_screens.PersonalDataScreen
-import com.example.wepick.screens.profile_screens.ProfileSettingScreen
-import com.example.wepick.screens.profile_screens.SecurityScreen
-import com.example.wepick.screens.profile_screens.profile_edit.ProfileEditScreen
-import com.example.wepick.screens.profile_screens.settings.AppSettingScreen
-import com.example.wepick.screens.profile_screens.settings.language.LanguageScreen
-import com.example.wepick.screens.profile_screens.settings.notification.NotificationScreen
-import com.example.wepick.screens.profile_screens.settings.privacy.PrivacyScreen
-import com.example.wepick.viewmodel.AuthViewModel
-import com.example.wepick.viewmodel.ContentViewModel
-import com.example.wepick.viewmodel.MainViewModel
-import com.example.wepick.viewmodel.PlayerViewModel
-import com.example.wepick.viewmodel.profile_view_model.ProfileSettingViewModel
-import com.example.wepick.viewmodel.profile_view_model.ProfileSetupViewModel
+import com.example.wepick.feature.auth.AuthTransitionScreen
+import com.example.wepick.feature.auth.AuthViewModel
+import com.example.wepick.feature.auth.SplashScreen
+import com.example.wepick.feature.auth.forgotpassword.ForgotPasswordScreen
+import com.example.wepick.feature.auth.login.LoginScreen
+import com.example.wepick.feature.auth.profilesetup.ProfileSetup
+import com.example.wepick.feature.auth.profilesetup.ProfileSetupViewModel
+import com.example.wepick.feature.auth.signup.SignUpScreen
+import com.example.wepick.feature.favorite.FavoriteRoute
+import com.example.wepick.feature.favorite.FavoriteViewModel
+import com.example.wepick.feature.home.HomeRoute
+import com.example.wepick.feature.pick.CharacterPickerRoute
+import com.example.wepick.feature.pick.ContentViewModel
+import com.example.wepick.feature.pick.GenresScreen
+import com.example.wepick.feature.pick.MainViewModel
+import com.example.wepick.feature.pick.MatchScreen
+import com.example.wepick.feature.pick.PartnerRoute
+import com.example.wepick.feature.pick.PlayerViewModel
+import com.example.wepick.feature.pick.SummaryScreen
+import com.example.wepick.feature.profile.DeleteAccountScreen
+import com.example.wepick.feature.profile.HelpScreen
+import com.example.wepick.feature.profile.ProfileRoute
+import com.example.wepick.feature.profile.ProfileSettingViewModel
+import com.example.wepick.feature.profile.SecurityScreen
+import com.example.wepick.feature.profile.edit.ProfileEditScreen
+import com.example.wepick.feature.profile.settings.LanguageScreen
 
 
 @Composable
@@ -45,6 +39,7 @@ fun NavGraph(
     viewModel: MainViewModel,
     playerVM: PlayerViewModel,
     contentVM: ContentViewModel,
+    favoriteVM: FavoriteViewModel,
     authViewModel: AuthViewModel,
     profileViewModel: ProfileSetupViewModel,
     profileSettingViewModel: ProfileSettingViewModel,
@@ -56,37 +51,10 @@ fun NavGraph(
         composable(ScreenNav.Splash.route) {
             SplashScreen(navController, authViewModel)
         }
-        composable(ScreenNav.PersonalData.route) {
-            PersonalDataScreen(
-                navController,
-                viewModel,
-                modifier = Modifier,
-                playerVM,
-                profileViewModel
-            )
-        }
         composable(ScreenNav.LanguagePicker.route) {
             LanguageScreen(
                 navController,
                 viewModel,
-            )
-        }
-        composable(ScreenNav.Notification.route) {
-            NotificationScreen(
-                navController,
-                profileSettingViewModel
-            )
-        }
-        composable(ScreenNav.Privacy.route) {
-            PrivacyScreen(
-                navController,
-                profileSettingViewModel
-            )
-        }
-        composable(ScreenNav.AppSetting.route) {
-            AppSettingScreen(
-                navController,
-                modifier = Modifier,
             )
         }
         composable(ScreenNav.Help.route) {
@@ -111,16 +79,16 @@ fun NavGraph(
             )
         }
         composable(ScreenNav.Favorite.route) {
-            FavoriteContentScreen(navController, viewModel, modifier = Modifier, playerVM)
+            FavoriteRoute(favoriteVM, modifier = Modifier)
         }
         composable(ScreenNav.ProfileSetup.route) {
             ProfileSetup(navController, profileViewModel, modifier = Modifier)
         }
         composable(ScreenNav.Home.route) {
-            HomeScreen(navController, authViewModel, profileViewModel)
+            HomeRoute(navController, viewModel, playerVM)
         }
         composable(ScreenNav.ProfileSettingScreen.route) {
-            ProfileSettingScreen(
+            ProfileRoute(
                 navController,
                 profileSettingViewModel,
             )
@@ -130,7 +98,7 @@ fun NavGraph(
             ProfileEditScreen(navController, profileViewModel, modifier = Modifier)
         }
         composable(ScreenNav.SignUp.route) {
-            SignUpScreen(navController,  modifier = Modifier, authViewModel)
+            SignUpScreen(navController, modifier = Modifier, authViewModel)
         }
         composable(ScreenNav.Login.route) {
             LoginScreen(navController, modifier = Modifier, playerVM, authViewModel)
@@ -143,31 +111,22 @@ fun NavGraph(
             )
 
         }
-        composable(ScreenNav.Main.route) {
-            MainScreen(navController, viewModel, modifier = Modifier, playerVM)
-        }
-        composable(ScreenNav.Selection.route) {
-            SelectionScreen(navController, viewModel, modifier = Modifier, playerVM)
-        }
         composable(ScreenNav.Partner.route) {
-            PartnerScreen(navController, viewModel, playerVM, modifier = Modifier)
-        }
-        composable(ScreenNav.FriendName.route) {
-            FriendNameScreen(navController, viewModel, playerVM, modifier = Modifier)
+            PartnerRoute(navController, viewModel, playerVM, contentVM)
         }
 
         composable(ScreenNav.CharacterPicker.route) {
-            CharacterPickerScreen(navController, viewModel, playerVM, modifier = Modifier)
+            CharacterPickerRoute(navController, viewModel, playerVM, contentVM)
         }
 
         composable(ScreenNav.Genres.route) {
-            GenresScreen(navController, viewModel, playerVM, modifier = Modifier)
+            GenresScreen(navController, viewModel, playerVM, contentVM, modifier = Modifier)
         }
         composable(ScreenNav.Summary.route) {
             SummaryScreen(navController, viewModel, modifier = Modifier, playerVM, contentVM)
         }
         composable(ScreenNav.Match.route) {
-            MatchScreen(navController, viewModel, modifier = Modifier, playerVM, contentVM)
+            MatchScreen(navController, viewModel, modifier = Modifier, playerVM, contentVM, favoriteVM)
         }
     }
     authViewModel.transitionState?.let { state ->

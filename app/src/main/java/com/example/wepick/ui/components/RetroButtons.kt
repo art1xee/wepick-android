@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,6 +29,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -35,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.wepick.R
 import com.example.wepick.data.model.ContentType
+import com.example.wepick.feature.auth.AuthViewModel
 import com.example.wepick.ui.theme.AccentRed
 import com.example.wepick.ui.theme.Black
 import com.example.wepick.ui.theme.CardYellow
@@ -43,8 +48,6 @@ import com.example.wepick.ui.theme.Muted
 import com.example.wepick.ui.theme.Nunito
 import com.example.wepick.ui.theme.PressStart2P
 import com.example.wepick.ui.theme.White
-import com.example.wepick.viewmodel.AuthViewModel
-import com.example.wepick.viewmodel.profile_view_model.ProfileSetupViewModel
 
 
 // the parent button
@@ -79,8 +82,8 @@ private fun BaseRetroButton(
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
-                enabled = true,
-                onClick = { if (enabled) onClick() }
+                enabled = enabled,
+                onClick = onClick
             )
             .background(containerColor, RoundedCornerShape(11.dp))
             .border(4.dp, Color(0xFF111111), RoundedCornerShape(11.dp))
@@ -89,39 +92,6 @@ private fun BaseRetroButton(
     ) {
         content()
     }
-}
-
-// button for choose navigation between screens
-@Composable
-fun NextButton(
-    navController: NavController,
-    modifier: Modifier = Modifier,
-    route: String,
-    enabled: Boolean,
-    onNextClick: () -> Unit
-) {
-    BaseRetroButton(
-        onClick = {
-            if (enabled) {
-                onNextClick()
-                if (route.isNotEmpty()) {
-                    navController.navigate(route)
-                }
-            }
-        },
-        modifier = modifier,
-        enabled = enabled,
-        containerColor = if (enabled) AccentRed else Muted.copy(alpha = 0.5f),
-        showShadow = enabled,
-        content = {
-            Text(
-                text = stringResource(R.string.selection_next),
-                fontFamily = PressStart2P,
-                color = if (enabled) White else Black.copy(alpha = 0.5f),
-                fontSize = 16.sp
-            )
-        }
-    )
 }
 
 @Composable
@@ -150,67 +120,56 @@ fun CustomMatchButton(
     )
 }
 
-// button which saves all genres and decades from users
+// Общая тёмная кнопка без навигации: действие задаёт вызывающий экран
 @Composable
-fun SaveGenres(
-    navController: NavController,
-    modifier: Modifier = Modifier,
-    route: String,
-    enabled: Boolean,
-    onNextClick: () -> Unit
-) {
-    BaseRetroButton(
-        onClick = {
-            if (enabled) {
-                onNextClick()
-                if (route.isNotEmpty()) {
-                    navController.navigate(route)
-                }
-            }
-        },
-        modifier = modifier,
-        enabled = enabled,
-        containerColor = if (enabled) AccentRed else Muted.copy(alpha = 0.5f),
-        showShadow = enabled,
-        content = {
-            Text(
-                text = stringResource(R.string.genres_save_button),
-                fontFamily = PressStart2P,
-                color = if (enabled) White else Black.copy(alpha = 0.5f),
-                fontSize = 16.sp
-            )
-        }
-    )
-}
-
-@Composable
-fun FindContentButton(
-    navController: NavController,
-    modifier: Modifier = Modifier,
-    route: String,
-    enabled: Boolean,
-    onNextClick: () -> Unit,
+fun DarkRetroButton(
+    onClick: () -> Unit,
     text: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     BaseRetroButton(
-        onClick = {
-            if (enabled) {
-                onNextClick()
-                if (route.isNotEmpty()) {
-                    navController.navigate(route)
-                }
-            }
-        },
+        onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        containerColor = if (enabled) AccentRed else Muted.copy(alpha = 0.5f),
+        containerColor = if (enabled) DarkButtonPurple else Muted,
         showShadow = enabled,
         content = {
             Text(
                 text = text,
                 fontFamily = PressStart2P,
-                color = if (enabled) White else Black.copy(alpha = 0.5f),
-                fontSize = 16.sp
+                maxLines = 1,
+                softWrap = false,
+                color = if (enabled) CardYellow else Black,
+                fontSize = 14.sp
+            )
+        }
+    )
+}
+
+// Жёлтая кнопка для действий на тёмном фоне (отмена удаления): тёмный текст,
+// минимум 48dp по высоте, тень пропадает при нажатии (это делает BaseRetroButton)
+@Composable
+fun YellowRetroButton(
+    onClick: () -> Unit,
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    BaseRetroButton(
+        onClick = onClick,
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .semantics { role = Role.Button },
+        containerColor = CardYellow,
+        showShadow = true,
+        content = {
+            Text(
+                text = text,
+                fontFamily = PressStart2P,
+                maxLines = 1,
+                softWrap = false,
+                color = DarkButtonPurple,
+                fontSize = 10.sp
             )
         }
     )
@@ -242,32 +201,6 @@ fun ContentTypeButton(
         }
     )
 }
-
-@Composable
-fun PartnerChooseButton(
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    text: String,
-    activeColor: Color,
-) {
-    BaseRetroButton(
-        onClick = onClick,
-        containerColor = if (isSelected) activeColor else Muted,
-        showShadow = true,
-        modifier = modifier.fillMaxWidth(),
-        content = {
-            Text(
-                text = text,
-                fontFamily = PressStart2P,
-                color = Black,
-                fontSize = 12.sp,
-                textAlign = TextAlign.Center,
-            )
-        }
-    )
-}
-
 
 @Composable
 fun LoginButton(
@@ -409,52 +342,6 @@ fun GoogleLoginButton(
             }
         }
     }
-}
-
-@Composable
-fun SetupProfileButton(
-    profileViewModel: ProfileSetupViewModel,
-    error: Boolean = false,
-    name: String,
-    modifier: Modifier = Modifier,
-    enabled: Boolean,
-    text: String,
-    loadingText: String,
-    loading: Boolean,
-) {
-    var nameError = error
-    BaseRetroButton(
-        onClick = {
-            if (name.isNotBlank()) {
-                profileViewModel.saveProfile()
-            } else {
-                nameError = true
-            }
-        },
-        enabled = enabled,
-        modifier = modifier,
-        containerColor = if (enabled) AccentRed else Muted.copy(alpha = 0.5f),
-        showShadow = enabled,
-        content = {
-            if (loading) {
-                Text(
-                    text = loadingText,
-                    fontFamily = Nunito,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = if (enabled) White else Black.copy(alpha = 0.5f),
-                    fontSize = 15.5.sp
-                )
-            } else {
-                Text(
-                    text = text,
-                    fontFamily = Nunito,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 15.5.sp,
-                    color = if (enabled) White else Black
-                )
-            }
-        }
-    )
 }
 
 @Composable
